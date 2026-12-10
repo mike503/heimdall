@@ -9,7 +9,11 @@
     "puller": "node puller.js",
     "digest": "node digester.js",
     "test": "node --test tests/**/*.test.js",
-    "compose:up": "docker compose up -d --build"
+    "compose:up": "docker compose up -d",
+    "compose:build": "docker compose build",
+    "image:build": "scripts/image.sh build",
+    "image:push": "scripts/image.sh push",
+    "image:release": "scripts/image.sh build-push"
   },
   "engines": {
     "node": ">=20"

@@ -10,9 +10,9 @@ Long-term state lives in **SQLite** on one volume (rebuildable from run dirs). T
 
 - Uses `better-sqlite3` for storage
 - Uses a local `libraries/render.js` with the same `renderPage` shape as `@tablerock/standard/middleware`
-- Will vendor Tabler CSS/JS + `@tablerock/ui` partials in phase 4 (Tablerock is not published publicly yet)
+- Will vendor Tabler CSS/JS + `@tablerock/ui` partials later (Tablerock is not published publicly yet)
 
-## Local
+## Local (Node)
 
 ```bash
 cp .env.example .env
@@ -26,14 +26,45 @@ Pages: `/` checks, `/runs` history, `/alerts` (collector queue), `/admin` checks
 Live `/v1/status` when `HEIMDALL_ENDPOINT` + token are set; admin actions need `HEIMDALL_ADMIN_TOKEN` (or admin bearer). Puller also syncs `/v1/alerts`.  
 Optional: `npm run digest` (or cron `node digester.js`) emails a 24h summary via Resend when `HEIMDALL_DIGEST_*` is set.
 
-## Docker
+## Docker / Compose
+
+Published image (UI + puller share it):
+
+`ghcr.io/mike503/heimdall/dashboard:<version|latest>`
+
+### Public / production (pull GHCR)
 
 ```bash
-cp .env.example .env   # fill tokens / paths under /data
+cp .env.example .env   # tokens + paths under /data
+# leave DASHBOARD_IMAGE / PULLER_IMAGE unset → :latest from GHCR
+docker compose up -d
+```
+
+### Local iteration (build on this machine)
+
+In `.env`:
+
+```bash
+DASHBOARD_IMAGE=heimdall-dashboard:local
+PULLER_IMAGE=heimdall-dashboard:local
+```
+
+```bash
 docker compose up -d --build
 ```
 
-`.dockerignore` must exclude host `node_modules` — a Debian 13 host builds `better-sqlite3` against newer glibc than `node:22-bookworm-slim`.
+`.dockerignore` excludes host `node_modules` so `better-sqlite3` is compiled for the image glibc, not the host’s.
+
+### Build / push to GHCR
+
+```bash
+# tags :$VERSION and :latest (VERSION from arg, package.json, or git SHA)
+./scripts/image.sh build-push           # needs docker login ghcr.io
+./scripts/image.sh build-push 0.2.0
+# or: npm run image:release -- 0.2.0
+```
+
+Release workflow (tag `v*` or manual) also pushes `:version` and `:latest`.
 
 ## Puller
 
@@ -53,12 +84,6 @@ Each tick: incremental `/v1/pings`, then for each unpulled bundle — download, 
 If the puller stops, the collector cron raises `collector-lag` after 24h or when the buffer
 is over half full.
 
-## Docker
-
-```bash
-docker compose up -d --build
-```
-
 Volume `/data` holds SQLite + decrypted run trees. Back up that volume.
 
 ## Layout
@@ -67,6 +92,8 @@ Volume `/data` holds SQLite + decrypted run trees. Back up that volume.
 |------|------|
 | `server.js` | Dashboard HTTP |
 | `puller.js` | Bundle/ping pull loop |
+| `compose.yml` | Public GHCR defaults + local image override |
+| `scripts/image.sh` | Local build/push to GHCR |
 | `schema.sql` | Local SQLite |
 | `views/` | Eta + Tabler layout |
 | `libraries/db.js` | SQLite open + migrate |

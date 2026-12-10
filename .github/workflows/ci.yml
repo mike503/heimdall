@@ -55,3 +55,5 @@ jobs:
       - run: npm test
       - name: Build container
         run: docker build -t heimdall-dashboard:ci .
+      - name: Compose config
+        run: docker compose config -q
