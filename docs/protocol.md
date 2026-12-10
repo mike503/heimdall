@@ -67,6 +67,7 @@ curl -fsS "$BASE/ping" \
 | `POST` | `/v1/tokens` | admin | Create host/collector token (dashboard) |
 | `GET` | `/v1/status` | collector/admin | Checks + `last_cron_at` |
 | `GET` | `/v1/pings?since=<id>` | collector/admin | Incremental ping history |
+| `GET` | `/v1/alerts?since=<id>` | collector/admin | Alert queue (`delivered`, `attempts`, `error`) |
 | `POST` | `/v1/test-alert` | admin | Queue synthetic alert |
 
 The host CLI does **not** call admin routes.

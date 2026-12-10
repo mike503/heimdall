@@ -22,8 +22,8 @@ npm start              # :8788
 npm run puller -- --once
 ```
 
-Pages: `/` checks, `/runs` history, `/admin` checks/tokens, `/flags`, `/digest`.  
-Live `/v1/status` when `HEIMDALL_ENDPOINT` + token are set; admin actions need `HEIMDALL_ADMIN_TOKEN` (or admin bearer).
+Pages: `/` checks, `/runs` history, `/alerts` (collector queue), `/admin` checks/tokens, `/flags`, `/digest`.  
+Live `/v1/status` when `HEIMDALL_ENDPOINT` + token are set; admin actions need `HEIMDALL_ADMIN_TOKEN` (or admin bearer). Puller also syncs `/v1/alerts`.
 
 ## Puller
 

@@ -158,6 +158,37 @@ router.get('/admin', async (req, res) => {
   });
 });
 
+router.get('/alerts', (req, res) => {
+  const db = getDb();
+  const delivered = req.query.delivered == null ? '' : String(req.query.delivered);
+  let alerts;
+  try {
+    if (delivered === '0' || delivered === '1') {
+      alerts = db
+        .prepare(
+          `SELECT id, check_slug, ts, kind, channel, delivered, attempts, error
+           FROM alerts WHERE delivered = ? ORDER BY id DESC LIMIT 200`,
+        )
+        .all(Number(delivered));
+    } else {
+      alerts = db
+        .prepare(
+          `SELECT id, check_slug, ts, kind, channel, delivered, attempts, error
+           FROM alerts ORDER BY id DESC LIMIT 200`,
+        )
+        .all();
+    }
+  } catch {
+    alerts = [];
+  }
+  return renderPage(req, res, 'alerts', {
+    title: 'Alerts',
+    ...nav('alerts'),
+    alerts,
+    delivered,
+  });
+});
+
 router.get('/flags', (req, res) => {
   const db = getDb();
   const flags = db

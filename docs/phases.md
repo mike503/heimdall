@@ -30,4 +30,12 @@
 
 **Done:** dashboard admin UI (upsert checks, mint host/collector tokens, test alert); run browser (`/runs`, run detail with manifest/`run.log`); reconciliation flags (`detail_missing`, `orphan_bundle`, `outcome_mismatch`) on puller tick + `/digest`; digest page.
 
-**Still open / polish:** analyzer plug-in interface, charts, nightly emailed digests, vendored Tablerock UI (CDN Tabler for now).
+**Also:** collector `GET /v1/alerts` + dashboard `/alerts` (delivery state from D1); digest includes alert failures; backup-canary analyzer stub; puller syncs alerts.
+
+**Still open / polish:** charts, nightly emailed digests, vendored Tablerock UI (CDN Tabler for now), token revoke API.
+
+## Phase 5 status
+
+**Started:** weekly synthetic alert in collector cron (`last_synthetic_at`); ops notes for token rotation + restore drill (`docs/ops.md`).
+
+**Still open:** formal revoke endpoint, restore automation, documented D1 rebuild from `checks.yaml`.

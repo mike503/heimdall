@@ -26,8 +26,8 @@
   <div class="col-sm-4">
     <div class="card card-sm">
       <div class="card-body">
-        <div class="subheader">Flags</div>
-        <div class="h1 mb-0"><%= it.digest.flags.length %></div>
+        <div class="subheader">Flags / alert issues</div>
+        <div class="h1 mb-0"><%= it.digest.flags.length %> / <%= it.digest.alerts_failed || 0 %></div>
       </div>
     </div>
   </div>
@@ -52,7 +52,7 @@
   </div>
 </div>
 
-<div class="card">
+<div class="card mb-3">
   <div class="card-header"><h3 class="card-title">Flags</h3></div>
   <div class="card-body">
     <% if (!it.digest.flags.length) { %>
@@ -64,5 +64,29 @@
         <% } %>
       </ul>
     <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Collector alerts</h3></div>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <thead><tr><th>When</th><th>Kind</th><th>Channel</th><th>Status</th><th>Error</th></tr></thead>
+      <tbody>
+        <% const digAlerts = it.digest.alerts || []; %>
+        <% if (!digAlerts.length) { %>
+          <tr><td colspan="5" class="text-secondary">None in window.</td></tr>
+        <% } %>
+        <% for (const a of digAlerts) { %>
+          <tr>
+            <td><%= new Date(a.ts * 1000).toISOString() %></td>
+            <td><%= a.kind %> <%= a.check_slug ? '(' + a.check_slug + ')' : '' %></td>
+            <td><%= a.channel %></td>
+            <td><%= a.delivered ? 'delivered' : (a.error ? 'error' : 'pending') %></td>
+            <td class="text-secondary"><%= a.error || '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
   </div>
 </div>

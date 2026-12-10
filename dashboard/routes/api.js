@@ -68,4 +68,24 @@ router.get('/digest', (req, res) => {
   res.json(buildDigest(getDb(), { hours }));
 });
 
+router.get('/alerts', (req, res) => {
+  const db = getDb();
+  const delivered = req.query.delivered;
+  try {
+    let alerts;
+    if (delivered === '0' || delivered === '1') {
+      alerts = db
+        .prepare(
+          `SELECT * FROM alerts WHERE delivered = ? ORDER BY id DESC LIMIT 200`,
+        )
+        .all(Number(delivered));
+    } else {
+      alerts = db.prepare(`SELECT * FROM alerts ORDER BY id DESC LIMIT 200`).all();
+    }
+    res.json({ alerts });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
+});
+
 export default router;

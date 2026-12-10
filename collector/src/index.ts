@@ -1,4 +1,5 @@
 import { createToken, testAlert, upsertCheck } from './admin';
+import { listAlerts } from './alerts';
 import { requireAdmin, requireRole } from './auth';
 import { deleteBundle, getBundle, listBundles, putBundle } from './bundles';
 import { runCron } from './cron';
@@ -63,6 +64,12 @@ async function handleV1(req: Request, env: Env, path: string): Promise<Response>
     const denied = await requireAdmin(req, env);
     if (denied) return denied;
     return testAlert(env);
+  }
+
+  if (path === '/v1/alerts' && req.method === 'GET') {
+    const auth = await requireRole(req, env, 'collector');
+    if (auth instanceof Response) return auth;
+    return listAlerts(req, env);
   }
 
   const bundleMatch = /^\/v1\/bundles\/([^/]+)$/.exec(path);

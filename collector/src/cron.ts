@@ -4,15 +4,17 @@ import type { Env } from './env';
 import { scheduleOverdue, startOverdue } from './schedule';
 
 const PRUNE_AFTER_S = 90 * 24 * 3600;
+const WEEK_S = 7 * 24 * 3600;
 
 /**
- * Every-5-minute cron: overdue scan, alert dispatch, collector-lag, prune, heartbeat.
+ * Every-5-minute cron: overdue scan, alert dispatch, collector-lag, weekly synthetic, prune.
  */
 export async function runCron(env: Env): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
 
   await scanOverdue(env, now);
   await checkCollectorLag(env, now);
+  await maybeWeeklySynthetic(env, now);
   await dispatchPendingAlerts(env);
   await pruneOld(env, now);
 
@@ -67,6 +69,24 @@ export async function scanOverdue(env: Env, now: number): Promise<void> {
       await env.DB.prepare(`UPDATE checks SET alerted_at = ? WHERE id = ?`).bind(now, c.id).run();
     }
   }
+}
+
+/** Queue a synthetic alert about once a week so broken channels are noticed. */
+export async function maybeWeeklySynthetic(env: Env, now: number): Promise<void> {
+  const row = await env.DB.prepare(`SELECT v FROM meta WHERE k = 'last_synthetic_at'`).first<{
+    v: string;
+  }>();
+  const last = row ? Number(row.v) : 0;
+  if (Number.isFinite(last) && last > 0 && now - last < WEEK_S) {
+    return;
+  }
+  await queueAlert(env, null, 'synthetic', 'default');
+  await env.DB.prepare(
+    `INSERT INTO meta (k, v) VALUES ('last_synthetic_at', ?)
+     ON CONFLICT(k) DO UPDATE SET v = excluded.v`,
+  )
+    .bind(String(now))
+    .run();
 }
 
 async function pruneOld(env: Env, now: number): Promise<void> {

@@ -121,6 +121,35 @@ export async function queueAlert(
   }
 }
 
+/** GET /v1/alerts?since=<id>&delivered=0|1&limit= */
+export async function listAlerts(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  const since = Number(url.searchParams.get('since') || '0');
+  const limit = Math.min(Number(url.searchParams.get('limit') || '100'), 500);
+  const deliveredParam = url.searchParams.get('delivered');
+
+  let sql = `SELECT a.id, a.check_id, c.slug AS check_slug, a.ts, a.kind, a.channel,
+                    a.delivered, a.attempts, a.error
+             FROM alerts a
+             LEFT JOIN checks c ON c.id = a.check_id
+             WHERE a.id > ?`;
+  const binds: (number | string)[] = [Number.isFinite(since) ? since : 0];
+
+  if (deliveredParam === '0' || deliveredParam === '1') {
+    sql += ` AND a.delivered = ?`;
+    binds.push(Number(deliveredParam));
+  }
+
+  sql += ` ORDER BY a.id ASC LIMIT ?`;
+  binds.push(limit);
+
+  const rows = await env.DB.prepare(sql)
+    .bind(...binds)
+    .all();
+
+  return Response.json({ ok: true, alerts: rows.results ?? [] });
+}
+
 async function buildPayload(
   env: Env,
   checkId: string | null,

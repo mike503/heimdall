@@ -59,3 +59,17 @@ CREATE TABLE IF NOT EXISTS flags (
   detail     TEXT,
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS alerts (
+  id         INTEGER PRIMARY KEY,
+  check_id   TEXT,
+  check_slug TEXT,
+  ts         INTEGER NOT NULL,
+  kind       TEXT NOT NULL,
+  channel    TEXT NOT NULL,
+  delivered  INTEGER NOT NULL DEFAULT 0,
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  error      TEXT
+);
+CREATE INDEX IF NOT EXISTS alerts_since ON alerts(id);
+CREATE INDEX IF NOT EXISTS alerts_ts ON alerts(ts);

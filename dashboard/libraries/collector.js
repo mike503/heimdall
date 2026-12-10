@@ -57,3 +57,18 @@ export async function deleteRemoteBundle(runId) {
   }
   return res.json();
 }
+
+export async function fetchAlerts(since = 0, { limit = 200, delivered } = {}) {
+  const params = new URLSearchParams({
+    since: String(since),
+    limit: String(limit),
+  });
+  if (delivered === 0 || delivered === 1 || delivered === '0' || delivered === '1') {
+    params.set('delivered', String(delivered));
+  }
+  const res = await collectorFetch(`/v1/alerts?${params}`);
+  if (!res.ok) {
+    throw new Error(`alerts HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  }
+  return res.json();
+}

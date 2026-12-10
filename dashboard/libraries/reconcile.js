@@ -115,6 +115,18 @@ export function buildDigest(db, { hours = 24, now = Math.floor(Date.now() / 1000
        FROM flags WHERE created_at >= ? ORDER BY id DESC LIMIT 100`,
     )
     .all(since);
+  let alerts = [];
+  try {
+    alerts = db
+      .prepare(
+        `SELECT id, check_slug, ts, kind, channel, delivered, attempts, error
+         FROM alerts WHERE ts >= ? ORDER BY id DESC LIMIT 100`,
+      )
+      .all(since);
+  } catch {
+    // alerts table may be missing on very old DBs until reopen/migrate
+  }
+  const alertFails = alerts.filter((a) => !a.delivered || a.error);
   return {
     generated_at: now,
     hours,
@@ -122,5 +134,7 @@ export function buildDigest(db, { hours = 24, now = Math.floor(Date.now() / 1000
     checks_down: downs.map((c) => c.slug),
     runs: recentEnds,
     flags,
+    alerts,
+    alerts_failed: alertFails.length,
   };
 }

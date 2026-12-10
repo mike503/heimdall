@@ -1,0 +1,62 @@
+<div class="page-header d-print-none mb-3">
+  <div class="row align-items-center">
+    <div class="col">
+      <h2 class="page-title">Alerts</h2>
+      <div class="text-secondary">
+        Collector alert queue (email / push) — delivery state from D1, not the provider inbox.
+      </div>
+    </div>
+    <div class="col-auto">
+      <form class="d-flex gap-2" method="get" action="/alerts">
+        <select class="form-select" name="delivered">
+          <option value="" <%= it.delivered === '' ? 'selected' : '' %>>All</option>
+          <option value="0" <%= it.delivered === '0' ? 'selected' : '' %>>Pending / failed</option>
+          <option value="1" <%= it.delivered === '1' ? 'selected' : '' %>>Delivered</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Filter</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Kind</th>
+          <th>Check</th>
+          <th>Channel</th>
+          <th>Status</th>
+          <th>Attempts</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!it.alerts.length) { %>
+          <tr><td colspan="7" class="text-secondary">No alerts yet — puller syncs from GET /v1/alerts.</td></tr>
+        <% } %>
+        <% for (const a of it.alerts) { %>
+          <tr>
+            <td><%= new Date(a.ts * 1000).toISOString() %></td>
+            <td><%= a.kind %></td>
+            <td><code><%= a.check_slug || '—' %></code></td>
+            <td><%= a.channel %></td>
+            <td>
+              <% if (a.delivered) { %>
+                <span class="status-up">delivered</span>
+              <% } else if (a.error) { %>
+                <span class="status-down">error</span>
+              <% } else { %>
+                <span class="status-started">pending</span>
+              <% } %>
+            </td>
+            <td><%= a.attempts %></td>
+            <td class="text-secondary"><%= a.error || '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

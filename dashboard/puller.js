@@ -10,11 +10,13 @@ import { writeLog } from './libraries/common.js';
 import {
   deleteRemoteBundle,
   downloadBundle,
+  fetchAlerts,
   fetchPings,
   listUnpulledBundles,
 } from './libraries/collector.js';
 import { storeBundle } from './libraries/bundleStore.js';
 import { reconcile } from './libraries/reconcile.js';
+import { runAnalyzers } from './libraries/analyzers.js';
 
 const endpoint = process.env.HEIMDALL_ENDPOINT;
 const token = process.env.HEIMDALL_COLLECTOR_TOKEN || process.env.HEIMDALL_TOKEN;
@@ -99,6 +101,50 @@ async function pullPings(db) {
   return pulled;
 }
 
+async function pullAlerts(db) {
+  const row = db.prepare(`SELECT v FROM meta WHERE k = 'last_alert_id'`).get();
+  let since = Number(row?.v || 0);
+  let pulled = 0;
+  const upsert = db.prepare(
+    `INSERT INTO alerts (id, check_id, check_slug, ts, kind, channel, delivered, attempts, error)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       delivered = excluded.delivered,
+       attempts = excluded.attempts,
+       error = excluded.error,
+       check_slug = COALESCE(excluded.check_slug, alerts.check_slug)`,
+  );
+  for (;;) {
+    const data = await fetchAlerts(since, { limit: 200 });
+    const alerts = data.alerts || [];
+    if (!alerts.length) break;
+    const tx = db.transaction((batch) => {
+      for (const a of batch) {
+        upsert.run(
+          a.id,
+          a.check_id ?? null,
+          a.check_slug ?? null,
+          a.ts,
+          a.kind,
+          a.channel,
+          a.delivered ? 1 : 0,
+          a.attempts ?? 0,
+          a.error ?? null,
+        );
+      }
+    });
+    tx(alerts);
+    since = alerts[alerts.length - 1].id;
+    pulled += alerts.length;
+    db.prepare(
+      `INSERT INTO meta (k, v) VALUES ('last_alert_id', ?)
+       ON CONFLICT(k) DO UPDATE SET v = excluded.v`,
+    ).run(String(since));
+    if (alerts.length < 200) break;
+  }
+  return pulled;
+}
+
 async function pullBundles(db) {
   mkdirSync(storageRoot, { recursive: true });
   const data = await listUnpulledBundles(25);
@@ -141,13 +187,21 @@ async function tick() {
   }
   const db = getDb();
   const pingCount = await pullPings(db);
+  const alertCount = await pullAlerts(db);
   const bundles = await pullBundles(db);
+  const analyzed = runAnalyzers(db);
   const flags = reconcile(db);
   db.prepare(
     `INSERT INTO meta (k, v) VALUES ('last_puller_at', ?)
      ON CONFLICT(k) DO UPDATE SET v = excluded.v`,
   ).run(String(Math.floor(Date.now() / 1000)));
-  writeLog('info', 'puller tick', { pings: pingCount, bundles, reconcile: flags });
+  writeLog('info', 'puller tick', {
+    pings: pingCount,
+    alerts: alertCount,
+    bundles,
+    analyzers: analyzed,
+    reconcile: flags,
+  });
 }
 
 async function main() {
