@@ -63,6 +63,6 @@ Client recipes: [docs/examples.md](./docs/examples.md), [client/README.md](./cli
 
 ## Status
 
-**Phases 1–4** done; phase 5 started (weekly synthetic alert + ops notes): see [docs/phases.md](./docs/phases.md) and [docs/ops.md](./docs/ops.md).
+**Phases 1–5** largely done (alerts UI, token revoke, digester, restore/relink, check export): see [docs/phases.md](./docs/phases.md) and [docs/ops.md](./docs/ops.md).
 
 **CI:** `.github/workflows/ci.yml` runs package tests; `release.yml` (tag `v*` or manual) publishes `heimdall-client-<version>-<os>-<arch>[.exe]` and pushes `ghcr.io/<owner>/heimdall/dashboard:<version>`.

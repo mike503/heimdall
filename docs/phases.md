@@ -38,6 +38,6 @@
 
 ## Phase 5 status
 
-**Done / in progress:** weekly synthetic alert (`last_synthetic_at`); `GET/DELETE /v1/tokens` + Admin revoke UI; `scripts/sync-checks.mjs` + `scripts/restore-drill.mjs` (`--relink`); dashboard `digester.js`; puller auto re-links `storage_path` from disk; unique flags index.
+**Done:** weekly synthetic alert (`last_synthetic_at`); `GET/DELETE /v1/tokens` + Admin revoke UI; `GET /v1/checks` + `scripts/sync-checks.mjs` (`--export` / apply); `scripts/restore-drill.mjs` (`--relink`); dashboard `digester.js`; puller auto re-links `storage_path`; unique flags index.
 
-**Still open:** vendored Tabler assets (CDN is fine for LAN).
+**Optional later:** vendored Tabler assets (CDN is fine for LAN); richer analyzers.
