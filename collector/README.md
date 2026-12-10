@@ -45,7 +45,8 @@ npx wrangler secret put ALERT_PUSH_URL        # e.g. https://ntfy.sh/your-topic
 ```
 
 Cron (`*/5`) runs overdue scan, delivers queued alerts, prunes ~90d history.  
-`POST /v1/test-alert` (admin) queues a synthetic alert through `default` channels.
+`POST /v1/test-alert` (admin) queues a synthetic alert through `default` channels.  
+`GET /v1/alerts` (collector) lists delivery state; `GET/DELETE /v1/tokens` (admin) list/revoke.
 
 ## Protocol
 

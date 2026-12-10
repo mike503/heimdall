@@ -58,7 +58,7 @@ export function runAnalyzers(db, { limit = 50 } = {}) {
     `SELECT 1 FROM flags WHERE host = ? AND nonce = ? AND kind = ? LIMIT 1`,
   );
   const insert = db.prepare(
-    `INSERT INTO flags (host, nonce, check_slug, kind, detail, created_at)
+    `INSERT OR IGNORE INTO flags (host, nonce, check_slug, kind, detail, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   );
   const now = Math.floor(Date.now() / 1000);

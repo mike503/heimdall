@@ -36,12 +36,36 @@ Each entry is a `PUT /v1/checks/<slug>` upsert — safe to re-run after D1 wipe 
 
 ## Dashboard restore drill
 
-SQLite is rebuildable:
+SQLite is rebuildable. Non-destructive check:
+
+```bash
+HEIMDALL_DB=/data/heimdall.sqlite HEIMDALL_STORAGE=/data/runs \
+  node scripts/restore-drill.mjs
+```
+
+To force a meta rebuild (moves sqlite aside):
+
+```bash
+HEIMDALL_DB=/data/heimdall.sqlite node scripts/restore-drill.mjs --reset-db
+# then restart puller / dashboard
+```
+
+Manual steps:
 
 1. Keep `/data/runs` (or `HEIMDALL_STORAGE`) backed up — contains decrypted bundles.
 2. Delete or move `heimdall.sqlite`, restart dashboard/puller.
 3. Puller re-fills pings/alerts from the collector; runs get `storage_path` when bundles are present locally (re-link manually or re-pull if still buffered).
 4. Optionally re-seed collector checks with `scripts/sync-checks.mjs` if D1 was also wiped.
+
+## Nightly digest email
+
+On the dashboard host:
+
+```bash
+# once: set HEIMDALL_DIGEST_EMAIL_* (+ API key) in dashboard .env
+cd dashboard && node digester.js --print   # preview
+# cron: 0 7 * * * cd …/dashboard && node digester.js
+```
 
 ## Age key backup
 

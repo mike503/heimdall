@@ -21,6 +21,15 @@
   </div>
 </div>
 
+<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title">Runs (7d)</h3>
+    <div class="card-actions text-secondary small">green success · amber warn · red fail</div>
+  </div>
+  <div class="card-body py-2">
+    <%~ it.runsChartSvg || '' %>
+  </div>
+</div>
+
 <div class="card">
   <div class="table-responsive">
     <table class="table table-vcenter card-table">

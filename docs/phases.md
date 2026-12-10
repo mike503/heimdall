@@ -32,10 +32,12 @@
 
 **Also:** collector `GET /v1/alerts` + dashboard `/alerts` (delivery state from D1); digest includes alert failures; backup-canary analyzer stub; puller syncs alerts.
 
-**Still open / polish:** charts, nightly emailed digests, vendored Tabler UI (CDN Tabler for now).
+**Also:** home page 7-day stacked run chart (inline SVG).
+
+**Still open / polish:** vendored Tabler UI (CDN Tabler for now).
 
 ## Phase 5 status
 
-**Done / in progress:** weekly synthetic alert (`last_synthetic_at`); `GET/DELETE /v1/tokens` + Admin revoke UI; ops notes + `scripts/sync-checks.mjs` for D1 check rebuild from `docs/checks.example.json`.
+**Done / in progress:** weekly synthetic alert (`last_synthetic_at`); `GET/DELETE /v1/tokens` + Admin revoke UI; `scripts/sync-checks.mjs` + `scripts/restore-drill.mjs`; dashboard `digester.js` (Resend nightly digest); unique flags index.
 
-**Still open:** automated restore drill job, nightly emailed digests, charts.
+**Still open:** vendored Tabler assets, richer restore (auto re-link storage_path).

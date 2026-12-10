@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS flags (
   detail     TEXT,
   created_at INTEGER NOT NULL
 );
+-- unique index applied in libraries/db.js after dedupe of legacy rows
 
 CREATE TABLE IF NOT EXISTS alerts (
   id         INTEGER PRIMARY KEY,

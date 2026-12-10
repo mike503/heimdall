@@ -6,6 +6,7 @@ import { getDb } from '../libraries/db.js';
 import { fetchWorkerStatus } from '../libraries/remote.js';
 import { listTokens } from '../libraries/adminRemote.js';
 import { buildDigest, reconcile } from '../libraries/reconcile.js';
+import { runsByDay, stackedBarsSvg } from '../libraries/charts.js';
 
 const router = Router();
 
@@ -58,6 +59,8 @@ router.get('/', async (req, res) => {
     tx(remote.checks || []);
   }
 
+  const chart = stackedBarsSvg(runsByDay(db, { days: 7 }));
+
   return renderPage(req, res, 'home', {
     title: 'Checks',
     ...nav('checks'),
@@ -65,6 +68,7 @@ router.get('/', async (req, res) => {
     source,
     lastCronAt: remote.last_cron_at,
     remoteError: remote.error,
+    runsChartSvg: chart,
   });
 });
 

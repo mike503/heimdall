@@ -9,12 +9,8 @@ const DETAIL_GRACE_S = Number(process.env.HEIMDALL_DETAIL_GRACE_S || 3600);
 
 export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
   const insert = db.prepare(
-    `INSERT INTO flags (host, nonce, check_slug, kind, detail, created_at)
+    `INSERT OR IGNORE INTO flags (host, nonce, check_slug, kind, detail, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
-  );
-  // Avoid duplicate open flags of the same kind for the same run.
-  const exists = db.prepare(
-    `SELECT 1 FROM flags WHERE host = ? AND nonce = ? AND kind = ? LIMIT 1`,
   );
 
   let created = 0;
@@ -31,8 +27,7 @@ export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
     .all((now - DETAIL_GRACE_S) * 1_000_000);
 
   for (const r of successNoBundle) {
-    if (exists.get(r.host, r.nonce, 'detail_missing')) continue;
-    insert.run(
+    const info = insert.run(
       r.host,
       r.nonce,
       r.check_slug,
@@ -40,7 +35,7 @@ export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
       `no bundle within ${DETAIL_GRACE_S}s of successful end`,
       now,
     );
-    created++;
+    if (info.changes) created++;
   }
 
   const orphans = db
@@ -53,8 +48,7 @@ export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
     .all();
 
   for (const r of orphans) {
-    if (exists.get(r.host, r.nonce, 'orphan_bundle')) continue;
-    insert.run(
+    const info = insert.run(
       r.host,
       r.nonce,
       r.check_slug,
@@ -62,7 +56,7 @@ export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
       `bundle at ${r.storage_path} without end ping outcome`,
       now,
     );
-    created++;
+    if (info.changes) created++;
   }
 
   const mismatches = db
@@ -77,8 +71,7 @@ export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
     .all();
 
   for (const r of mismatches) {
-    if (exists.get(r.host, r.nonce, 'outcome_mismatch')) continue;
-    insert.run(
+    const info = insert.run(
       r.host,
       r.nonce,
       r.check_slug,
@@ -86,7 +79,7 @@ export function reconcile(db, { now = Math.floor(Date.now() / 1000) } = {}) {
       `ping outcome=success but result=${r.result}`,
       now,
     );
-    created++;
+    if (info.changes) created++;
   }
 
   db.prepare(
