@@ -1,4 +1,11 @@
-import { createToken, listTokens, revokeToken, testAlert, upsertCheck } from './admin';
+import {
+  createToken,
+  listChecks,
+  listTokens,
+  revokeToken,
+  testAlert,
+  upsertCheck,
+} from './admin';
 import { listAlerts } from './alerts';
 import { requireAdmin, requireRole } from './auth';
 import { deleteBundle, getBundle, listBundles, putBundle } from './bundles';
@@ -64,6 +71,12 @@ async function handleV1(req: Request, env: Env, path: string): Promise<Response>
     const denied = await requireAdmin(req, env);
     if (denied) return denied;
     return revokeToken(env, decodeURIComponent(tokenMatch[1]));
+  }
+
+  if (path === '/v1/checks' && req.method === 'GET') {
+    const auth = await requireRole(req, env, 'collector');
+    if (auth instanceof Response) return auth;
+    return listChecks(env);
   }
 
   const checkMatch = /^\/v1\/checks\/([^/]+)$/.exec(path);

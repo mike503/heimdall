@@ -7,6 +7,20 @@ function jsonError(status: number, error: string): Response {
   return Response.json({ ok: false, error }, { status });
 }
 
+/** GET /v1/checks — export definitions (for sync-checks / rebuild). */
+export async function listChecks(env: Env): Promise<Response> {
+  const rows = await env.DB.prepare(
+    `SELECT slug, name, kind, tags, period_s, cron_expr, tz, grace_s,
+            alert_on_warn, channels, status, last_ping_at, next_due_at
+     FROM checks ORDER BY slug`,
+  ).all();
+  const checks = (rows.results ?? []).map((r) => ({
+    ...r,
+    alert_on_warn: Boolean((r as { alert_on_warn: number }).alert_on_warn),
+  }));
+  return Response.json({ ok: true, checks });
+}
+
 /** Idempotent upsert by slug. Returns check id. */
 export async function upsertCheck(req: Request, env: Env, slug: string): Promise<Response> {
   if (!/^[a-z0-9][a-z0-9_-]*$/i.test(slug)) return jsonError(400, 'invalid_slug');

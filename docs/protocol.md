@@ -63,6 +63,7 @@ curl -fsS "$BASE/ping" \
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
+| `GET` | `/v1/checks` | collector/admin | Export check definitions (rebuild / sync-checks) |
 | `PUT` | `/v1/checks/<slug>` | admin | Upsert check (dashboard) |
 | `POST` | `/v1/tokens` | admin | Create host/collector token (dashboard) |
 | `GET` | `/v1/tokens` | admin | List tokens (no secrets; `?revoked=1` includes revoked) |

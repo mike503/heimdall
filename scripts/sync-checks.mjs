@@ -9,12 +9,16 @@
  *
  * Dry-run (print only):
  *   node scripts/sync-checks.mjs --dry-run docs/checks.example.json
+ *
+ * Export live checks to a file:
+ *   node scripts/sync-checks.mjs --export path/to/checks.json
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
+const doExport = args.includes('--export');
 const pathArg = args.find((a) => !a.startsWith('-')) || 'docs/checks.example.json';
 const file = resolve(process.cwd(), pathArg);
 
@@ -25,9 +29,37 @@ const token =
   process.env.HEIMDALL_TOKEN ||
   '';
 
-if (!dryRun && (!endpoint || !token)) {
-  console.error('Need HEIMDALL_ENDPOINT and HEIMDALL_ADMIN_TOKEN (or set --dry-run).');
+if ((!dryRun || doExport) && (!endpoint || !token)) {
+  console.error('Need HEIMDALL_ENDPOINT and HEIMDALL_ADMIN_TOKEN (or set --dry-run without --export).');
   process.exit(1);
+}
+
+if (doExport) {
+  const res = await fetch(`${endpoint}/v1/checks`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+  });
+  const data = await res.json();
+  if (!res.ok || data.ok === false) {
+    console.error('export failed', data.error || res.status);
+    process.exit(1);
+  }
+  const out = {
+    checks: (data.checks || []).map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      kind: c.kind,
+      tags: c.tags,
+      period_s: c.period_s,
+      cron_expr: c.cron_expr,
+      tz: c.tz,
+      grace_s: c.grace_s,
+      alert_on_warn: Boolean(c.alert_on_warn),
+      channels: c.channels,
+    })),
+  };
+  writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(`exported ${out.checks.length} checks → ${file}`);
+  process.exit(0);
 }
 
 const raw = JSON.parse(readFileSync(file, 'utf8'));

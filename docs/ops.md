@@ -26,6 +26,10 @@ Canonical check list lives in Git as JSON (human YAML twin: `docs/checks.example
 # dry-run
 node scripts/sync-checks.mjs --dry-run docs/checks.example.json
 
+# export live definitions
+HEIMDALL_ENDPOINT=… HEIMDALL_ADMIN_TOKEN=… \
+  node scripts/sync-checks.mjs --export path/to/checks.json
+
 # apply against live collector
 HEIMDALL_ENDPOINT=https://ping.example.com \
 HEIMDALL_ADMIN_TOKEN=… \
