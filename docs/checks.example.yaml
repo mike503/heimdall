@@ -1,0 +1,30 @@
+# Example check definitions for the dashboard / Worker admin API.
+# The host CLI does not sync these — manage checks in the home dashboard
+# (which calls PUT /v1/checks/<slug> with the admin token).
+
+checks:
+  - slug: laptop-nightly-backup
+    name: Laptop nightly backup
+    kind: backup
+    tags: [laptop, borg]
+    period_s: 86400
+    grace_s: 3600
+    alert_on_warn: false
+    channels: default
+
+  - slug: laptop-monthly-restore
+    name: Laptop monthly restore test
+    kind: restore
+    tags: [laptop, borg]
+    cron_expr: "0 9 1 * *"
+    tz: UTC
+    grace_s: 7200
+    channels: default
+
+  - slug: heimdall-collector
+    name: Heimdall collator heartbeat
+    kind: heartbeat
+    tags: [heimdall]
+    period_s: 900
+    grace_s: 600
+    channels: default

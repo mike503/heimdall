@@ -1,0 +1,5 @@
+/* Heimdall collator — thin local overrides on Tabler */
+.navbar-brand a {
+  color: inherit;
+  text-decoration: none;
+}

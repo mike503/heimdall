@@ -1,0 +1,56 @@
+<div class="page-header d-print-none mb-3">
+  <div class="row align-items-center">
+    <div class="col-auto">
+      <h2 class="page-title">Checks</h2>
+      <div class="text-secondary">
+        <% if (it.source === 'worker') { %>
+          Live from Worker
+          <% if (it.lastCronAt) { %>
+            · last cron <%= new Date(it.lastCronAt * 1000).toISOString() %>
+          <% } %>
+        <% } else { %>
+          Local SQLite
+          <% if (it.remoteError) { %>
+            · Worker: <%= it.remoteError %>
+          <% } else { %>
+            · set HEIMDALL_ENDPOINT + collector/admin token for live status
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead>
+        <tr>
+          <th>Slug</th>
+          <th>Kind</th>
+          <th>Status</th>
+          <th>Last ping</th>
+          <th>Next due</th>
+          <th>Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!it.checks.length) { %>
+          <tr>
+            <td colspan="6" class="text-secondary">No checks yet.</td>
+          </tr>
+        <% } %>
+        <% for (const c of it.checks) { %>
+          <tr>
+            <td><code><%= c.slug %></code></td>
+            <td><%= c.kind || '—' %></td>
+            <td><%= c.status || '—' %></td>
+            <td><%= c.last_ping_at ? new Date(c.last_ping_at * 1000).toISOString() : '—' %></td>
+            <td><%= c.next_due_at ? new Date(c.next_due_at * 1000).toISOString() : '—' %></td>
+            <td><%= c.last_summary || c.summary || '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

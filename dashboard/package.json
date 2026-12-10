@@ -1,0 +1,23 @@
+{
+  "name": "@heimdall/dashboard",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Heimdall home dashboard — pull from Cloudflare collector into SQLite, admin UI",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "puller": "node puller.js",
+    "test": "node --test tests/**/*.test.js",
+    "compose:up": "docker compose up -d --build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.9.1",
+    "dotenv": "^16.4.7",
+    "eta": "^4.5.0",
+    "express": "^4.21.2"
+  },
+  "optionalDependencies": {}
+}

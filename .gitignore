@@ -1,0 +1,45 @@
+# Spec dump — local context only, not source of truth in git
+heimdall.md
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+**/.credentials/
+**/passphrase
+**/age.key
+**/age-key.txt
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Node
+node_modules/
+npm-debug.log*
+dist/
+.wrangler/
+.dev.vars
+coverage/
+
+# Go
+client/bin/
+client/dist/
+*.exe
+*.test
+*.out
+
+# Collector runtime
+collector/data/*
+!collector/data/.gitkeep
+collector/storage/
+*.sqlite
+*.sqlite-*
+
+# Misc
+tmp/
+*.log
+/scratch/
