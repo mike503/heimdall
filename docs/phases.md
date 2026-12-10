@@ -32,10 +32,10 @@
 
 **Also:** collector `GET /v1/alerts` + dashboard `/alerts` (delivery state from D1); digest includes alert failures; backup-canary analyzer stub; puller syncs alerts.
 
-**Still open / polish:** charts, nightly emailed digests, vendored Tablerock UI (CDN Tabler for now), token revoke API.
+**Still open / polish:** charts, nightly emailed digests, vendored Tabler UI (CDN Tabler for now).
 
 ## Phase 5 status
 
-**Started:** weekly synthetic alert in collector cron (`last_synthetic_at`); ops notes for token rotation + restore drill (`docs/ops.md`).
+**Done / in progress:** weekly synthetic alert (`last_synthetic_at`); `GET/DELETE /v1/tokens` + Admin revoke UI; ops notes + `scripts/sync-checks.mjs` for D1 check rebuild from `docs/checks.example.json`.
 
-**Still open:** formal revoke endpoint, restore automation, documented D1 rebuild from `checks.yaml`.
+**Still open:** automated restore drill job, nightly emailed digests, charts.

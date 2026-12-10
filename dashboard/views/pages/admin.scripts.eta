@@ -55,4 +55,22 @@ document.getElementById('test-alert-btn')?.addEventListener('click', async () =>
     out.textContent = String(err.message || err);
   }
 });
+
+document.querySelectorAll('[data-revoke]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const id = btn.getAttribute('data-revoke');
+    if (!id || !confirm('Revoke token ' + id.slice(0, 8) + '…?')) return;
+    try {
+      const res = await fetch('/api/admin/tokens/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      location.reload();
+    } catch (err) {
+      alert(String(err.message || err));
+    }
+  });
+});
 </script>

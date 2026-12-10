@@ -53,6 +53,15 @@ export async function createToken({ role, host }) {
   });
 }
 
+export async function listTokens({ revoked = false } = {}) {
+  const q = revoked ? '?revoked=1' : '';
+  return adminFetch(`/v1/tokens${q}`);
+}
+
+export async function revokeToken(id) {
+  return adminFetch(`/v1/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 export async function testAlert() {
   return adminFetch('/v1/test-alert', { method: 'POST' });
 }

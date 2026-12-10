@@ -1,4 +1,5 @@
 # Example check definitions for the dashboard / Worker admin API.
+# Machine-readable twin: checks.example.json (used by scripts/sync-checks.mjs).
 # The host CLI does not sync these — manage checks in the home dashboard
 # (which calls PUT /v1/checks/<slug> with the admin token).
 

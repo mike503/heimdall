@@ -65,6 +65,8 @@ curl -fsS "$BASE/ping" \
 |--------|------|------|---------|
 | `PUT` | `/v1/checks/<slug>` | admin | Upsert check (dashboard) |
 | `POST` | `/v1/tokens` | admin | Create host/collector token (dashboard) |
+| `GET` | `/v1/tokens` | admin | List tokens (no secrets; `?revoked=1` includes revoked) |
+| `DELETE` | `/v1/tokens/<id>` | admin | Soft-revoke token (`revoked_at`) |
 | `GET` | `/v1/status` | collector/admin | Checks + `last_cron_at` |
 | `GET` | `/v1/pings?since=<id>` | collector/admin | Incremental ping history |
 | `GET` | `/v1/alerts?since=<id>` | collector/admin | Alert queue (`delivered`, `attempts`, `error`) |

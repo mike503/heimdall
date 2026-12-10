@@ -96,6 +96,34 @@
 </div>
 
 <div class="card mt-3">
+  <div class="card-header"><h3 class="card-title">Tokens</h3></div>
+  <% if (it.tokensError) { %>
+    <div class="card-body"><div class="text-danger"><%= it.tokensError %></div></div>
+  <% } %>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <thead><tr><th>Id</th><th>Role</th><th>Host</th><th>Created</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% for (const t of it.tokens || []) { %>
+          <tr>
+            <td><code class="text-secondary"><%= t.id.slice(0, 8) %>…</code></td>
+            <td><%= t.role %></td>
+            <td><%= t.host || '—' %></td>
+            <td><%= t.created_at ? new Date(t.created_at * 1000).toISOString() : '—' %></td>
+            <td><%= t.revoked_at ? 'revoked' : 'active' %></td>
+            <td>
+              <% if (!t.revoked_at) { %>
+                <button class="btn btn-sm" type="button" data-revoke="<%= t.id %>">Revoke</button>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-3">
   <div class="card-header"><h3 class="card-title">Live checks</h3></div>
   <div class="table-responsive">
     <table class="table card-table table-vcenter">

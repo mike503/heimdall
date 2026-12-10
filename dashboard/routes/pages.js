@@ -4,6 +4,7 @@ import { join } from 'path';
 import { renderPage } from '../libraries/render.js';
 import { getDb } from '../libraries/db.js';
 import { fetchWorkerStatus } from '../libraries/remote.js';
+import { listTokens } from '../libraries/adminRemote.js';
 import { buildDigest, reconcile } from '../libraries/reconcile.js';
 
 const router = Router();
@@ -148,10 +149,20 @@ router.get('/runs/:host/:nonce', (req, res) => {
 
 router.get('/admin', async (req, res) => {
   const remote = await fetchWorkerStatus();
+  let tokens = [];
+  let tokensError = null;
+  try {
+    const data = await listTokens({ revoked: true });
+    tokens = data.tokens || [];
+  } catch (err) {
+    tokensError = String(err.message || err);
+  }
   return renderPage(req, res, 'admin', {
     title: 'Admin',
     ...nav('admin'),
     checks: remote.checks || [],
+    tokens,
+    tokensError,
     remoteError: remote.error,
     flash: req.query.flash || null,
     tokenPreview: req.query.token || null,

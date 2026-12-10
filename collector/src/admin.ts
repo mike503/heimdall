@@ -110,3 +110,32 @@ export async function createToken(req: Request, env: Env): Promise<Response> {
 
   return Response.json({ ok: true, id, role, host, token });
 }
+
+/** GET /v1/tokens — list tokens (never returns hash or plaintext). */
+export async function listTokens(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  const includeRevoked = url.searchParams.get('revoked') === '1';
+  const rows = await env.DB.prepare(
+    includeRevoked
+      ? `SELECT id, role, host, created_at, revoked_at FROM tokens ORDER BY created_at DESC`
+      : `SELECT id, role, host, created_at, revoked_at FROM tokens WHERE revoked_at IS NULL ORDER BY created_at DESC`,
+  ).all();
+  return Response.json({ ok: true, tokens: rows.results ?? [] });
+}
+
+/** DELETE /v1/tokens/<id> — soft-revoke (sets revoked_at). */
+export async function revokeToken(env: Env, id: string): Promise<Response> {
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return jsonError(400, 'invalid_id');
+
+  const row = await env.DB.prepare(`SELECT id, revoked_at FROM tokens WHERE id = ?`)
+    .bind(id)
+    .first<{ id: string; revoked_at: number | null }>();
+  if (!row) return jsonError(404, 'not_found');
+  if (row.revoked_at != null) {
+    return Response.json({ ok: true, id, revoked: false, already: true });
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(`UPDATE tokens SET revoked_at = ? WHERE id = ?`).bind(now, id).run();
+  return Response.json({ ok: true, id, revoked: true, revoked_at: now });
+}

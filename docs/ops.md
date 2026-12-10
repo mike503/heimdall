@@ -16,13 +16,23 @@ Weekly cron also queues a `synthetic` alert so a silent channel is noticed.
 1. Mint a new host or collector token in the dashboard Admin UI (or `POST /v1/tokens`).
 2. Deploy the new token to hosts (`~/.config/heimdall/config.env`) or the puller (`.env`).
 3. Confirm `heimdall doctor` / puller tick succeeds.
-4. Revoke the old token in D1 when ready:
+4. Revoke the old token from Admin → Tokens (or `DELETE /v1/tokens/<id>`).
 
-```sql
-UPDATE tokens SET revoked_at = unixepoch() WHERE id = '<old-token-id>';
+## Rebuild checks from manifest
+
+Canonical check list lives in Git as JSON (human YAML twin: `docs/checks.example.yaml`).
+
+```bash
+# dry-run
+node scripts/sync-checks.mjs --dry-run docs/checks.example.json
+
+# apply against live collector
+HEIMDALL_ENDPOINT=https://ping.example.com \
+HEIMDALL_ADMIN_TOKEN=… \
+  node scripts/sync-checks.mjs path/to/checks.json
 ```
 
-(Admin revoke API can land later; until then use `wrangler d1 execute`.)
+Each entry is a `PUT /v1/checks/<slug>` upsert — safe to re-run after D1 wipe or accidental deletes. History/pings are not restored this way.
 
 ## Dashboard restore drill
 
@@ -31,6 +41,7 @@ SQLite is rebuildable:
 1. Keep `/data/runs` (or `HEIMDALL_STORAGE`) backed up — contains decrypted bundles.
 2. Delete or move `heimdall.sqlite`, restart dashboard/puller.
 3. Puller re-fills pings/alerts from the collector; runs get `storage_path` when bundles are present locally (re-link manually or re-pull if still buffered).
+4. Optionally re-seed collector checks with `scripts/sync-checks.mjs` if D1 was also wiped.
 
 ## Age key backup
 

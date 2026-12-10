@@ -1,6 +1,12 @@
 import { Router } from 'express';
 import { getDb } from '../libraries/db.js';
-import { upsertCheck, createToken, testAlert } from '../libraries/adminRemote.js';
+import {
+  upsertCheck,
+  createToken,
+  listTokens,
+  revokeToken,
+  testAlert,
+} from '../libraries/adminRemote.js';
 import { reconcile, buildDigest } from '../libraries/reconcile.js';
 
 const router = Router();
@@ -43,6 +49,24 @@ router.post('/admin/checks/:slug', async (req, res) => {
 router.post('/admin/tokens', async (req, res) => {
   try {
     const data = await createToken(req.body || {});
+    res.json(data);
+  } catch (err) {
+    res.status(err.status || 500).json({ ok: false, error: err.message });
+  }
+});
+
+router.get('/admin/tokens', async (req, res) => {
+  try {
+    const data = await listTokens({ revoked: req.query.revoked === '1' });
+    res.json(data);
+  } catch (err) {
+    res.status(err.status || 500).json({ ok: false, error: err.message });
+  }
+});
+
+router.delete('/admin/tokens/:id', async (req, res) => {
+  try {
+    const data = await revokeToken(req.params.id);
     res.json(data);
   } catch (err) {
     res.status(err.status || 500).json({ ok: false, error: err.message });
