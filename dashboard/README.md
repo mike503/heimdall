@@ -36,7 +36,7 @@ Published image (UI + puller share it):
 
 ```bash
 cp .env.example .env   # tokens + paths under /data
-# leave DASHBOARD_IMAGE / PULLER_IMAGE unset → :latest from GHCR
+# leave DASHBOARD_IMAGE unset → :latest from GHCR
 docker compose up -d
 ```
 
@@ -46,7 +46,6 @@ In `.env`:
 
 ```bash
 DASHBOARD_IMAGE=heimdall-dashboard:local
-PULLER_IMAGE=heimdall-dashboard:local
 ```
 
 ```bash

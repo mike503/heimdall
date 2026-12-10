@@ -1,8 +1,8 @@
 # Public default: pull from GHCR.
-# Local override (in .env): point DASHBOARD_IMAGE / PULLER_IMAGE at a local tag, then:
+# Local override (in .env): point DASHBOARD_IMAGE at a local tag, then:
 #   docker compose up -d --build
 #
-# Same image for UI + puller (different command). Override independently if you fork them.
+# UI + puller share one image (different command).
 
 services:
   dashboard:
@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
 
   puller:
-    image: ${PULLER_IMAGE:-ghcr.io/mike503/heimdall/dashboard:latest}
+    image: ${DASHBOARD_IMAGE:-ghcr.io/mike503/heimdall/dashboard:latest}
     build: .
     command: ["node", "puller.js"]
     env_file:

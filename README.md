@@ -65,4 +65,4 @@ Client recipes: [docs/examples.md](./docs/examples.md), [client/README.md](./cli
 
 **Phases 1–5** largely done (alerts UI, token revoke, digester, restore/relink, check export): see [docs/phases.md](./docs/phases.md) and [docs/ops.md](./docs/ops.md).
 
-**CI:** `.github/workflows/ci.yml` runs package tests; `release.yml` (tag `v*` or manual) publishes `heimdall-client-<version>-<os>-<arch>[.exe]` and pushes `ghcr.io/<owner>/heimdall/dashboard:<version>` + `:latest`. Dashboard `compose.yml` defaults to that GHCR image (override with `DASHBOARD_IMAGE` / `PULLER_IMAGE`).
+**CI:** `.github/workflows/ci.yml` runs package tests; `release.yml` (tag `v*` or manual) publishes `heimdall-client-<version>-<os>-<arch>[.exe]` and pushes `ghcr.io/<owner>/heimdall/dashboard:<version>` + `:latest`. Dashboard `compose.yml` defaults to that GHCR image (override with `DASHBOARD_IMAGE`).
