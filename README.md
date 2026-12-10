@@ -65,4 +65,4 @@ Client recipes: [docs/examples.md](./docs/examples.md), [client/README.md](./cli
 
 **Phases 1–3** are implemented (collector, host CLI, age bundles + puller): see [docs/phases.md](./docs/phases.md). Next is phase 4 (dashboard admin + history UI).
 
-**CI:** `.github/workflows/ci.yml` runs package tests; `release.yml` (tag `v*` or manual) publishes `heimdall-<version>-<os>-<arch>[.exe]` artifacts and pushes `ghcr.io/<owner>/heimdall/dashboard:<version>`.
+**CI:** `.github/workflows/ci.yml` runs package tests; `release.yml` (tag `v*` or manual) publishes `heimdall-client-<version>-<os>-<arch>[.exe]` and pushes `ghcr.io/<owner>/heimdall/dashboard:<version>`.

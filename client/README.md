@@ -7,7 +7,7 @@ Static Go binary: wrap a command, `POST /ping` JSON events, later upload `age`-e
 ```bash
 make build          # bin/heimdall
 make smoke          # version + help
-make dist-all       # linux/amd64, linux/arm64, windows/amd64
+make dist-all       # dist/heimdall-client-<ver>-<os>-<arch>[.exe]
 ```
 
 ## Configure

@@ -5,7 +5,7 @@ GOOS    ?= $(shell go env GOOS)
 GOARCH  ?= $(shell go env GOARCH)
 BIN     := bin/heimdall
 DISTDIR := dist
-DISTBIN := $(DISTDIR)/heimdall-$(VERSION_STRIPPED)-$(GOOS)-$(GOARCH)
+DISTBIN := $(DISTDIR)/heimdall-client-$(VERSION_STRIPPED)-$(GOOS)-$(GOARCH)
 LDFLAGS := -s -w -X $(MODULE)/internal/cli.Version=$(VERSION_STRIPPED)
 
 .PHONY: all build test vet fmt tidy smoke dist dist-all dist-windows clean install
@@ -44,8 +44,8 @@ dist-all:
 
 dist-windows:
 	@mkdir -p $(DISTDIR)
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags='$(LDFLAGS)' -o $(DISTDIR)/heimdall-$(VERSION_STRIPPED)-windows-amd64.exe ./cmd/heimdall
-	cd $(DISTDIR) && sha256sum heimdall-$(VERSION_STRIPPED)-windows-amd64.exe > heimdall-$(VERSION_STRIPPED)-windows-amd64.exe.sha256
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags='$(LDFLAGS)' -o $(DISTDIR)/heimdall-client-$(VERSION_STRIPPED)-windows-amd64.exe ./cmd/heimdall
+	cd $(DISTDIR) && sha256sum heimdall-client-$(VERSION_STRIPPED)-windows-amd64.exe > heimdall-client-$(VERSION_STRIPPED)-windows-amd64.exe.sha256
 
 clean:
 	rm -rf bin/ $(DISTDIR)/
