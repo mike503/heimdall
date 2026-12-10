@@ -46,11 +46,14 @@ In `.env`:
 
 ```bash
 DASHBOARD_IMAGE=heimdall-dashboard:local
+PULL_POLICY=build
 ```
 
 ```bash
 docker compose up -d --build
 ```
+
+`PULL_POLICY=build` stops Compose from treating the local tag as a Docker Hub pull.
 
 `.dockerignore` excludes host `node_modules` so `better-sqlite3` is compiled for the image glibc, not the host’s.
 

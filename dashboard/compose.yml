@@ -8,6 +8,8 @@ services:
   dashboard:
     image: ${DASHBOARD_IMAGE:-ghcr.io/mike503/heimdall/dashboard:latest}
     build: .
+    # missing = pull GHCR only if not cached; local builds should set PULL_POLICY=build
+    pull_policy: ${PULL_POLICY:-missing}
     ports:
       - "${HEIMDALL_PORT:-8788}:8788"
     env_file:
@@ -20,6 +22,7 @@ services:
   puller:
     image: ${DASHBOARD_IMAGE:-ghcr.io/mike503/heimdall/dashboard:latest}
     build: .
+    pull_policy: ${PULL_POLICY:-missing}
     command: ["node", "puller.js"]
     env_file:
       - path: .env
