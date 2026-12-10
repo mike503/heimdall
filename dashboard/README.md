@@ -26,6 +26,15 @@ Pages: `/` checks, `/runs` history, `/alerts` (collector queue), `/admin` checks
 Live `/v1/status` when `HEIMDALL_ENDPOINT` + token are set; admin actions need `HEIMDALL_ADMIN_TOKEN` (or admin bearer). Puller also syncs `/v1/alerts`.  
 Optional: `npm run digest` (or cron `node digester.js`) emails a 24h summary via Resend when `HEIMDALL_DIGEST_*` is set.
 
+## Docker
+
+```bash
+cp .env.example .env   # fill tokens / paths under /data
+docker compose up -d --build
+```
+
+`.dockerignore` must exclude host `node_modules` — a Debian 13 host builds `better-sqlite3` against newer glibc than `node:22-bookworm-slim`.
+
 ## Puller
 
 ```bash

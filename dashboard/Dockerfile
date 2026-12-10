@@ -11,7 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
+# App sources only — .dockerignore excludes host node_modules (wrong glibc).
 COPY . .
+# Belt-and-suspenders if COPY ever brings a prebuilt .node:
+RUN npm rebuild better-sqlite3
 
 ENV NODE_ENV=production
 ENV HEIMDALL_DB=/data/heimdall.sqlite
