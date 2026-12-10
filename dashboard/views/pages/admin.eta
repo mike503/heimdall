@@ -1,0 +1,114 @@
+<div class="page-header d-print-none mb-3">
+  <h2 class="page-title">Admin</h2>
+  <div class="text-secondary">Create/edit checks and mint tokens via the collector admin API.</div>
+</div>
+
+<% if (it.flash) { %>
+  <div class="alert alert-info"><%= it.flash %></div>
+<% } %>
+<% if (it.tokenPreview) { %>
+  <div class="alert alert-warning">
+    New token (copy now — not shown again):
+    <code id="new-token"><%= it.tokenPreview %></code>
+  </div>
+<% } %>
+<% if (it.remoteError) { %>
+  <div class="alert alert-danger">Collector: <%= it.remoteError %></div>
+<% } %>
+
+<div class="row row-cards">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Upsert check</h3></div>
+      <div class="card-body">
+        <form id="check-form" class="row g-2">
+          <div class="col-12">
+            <label class="form-label">Slug</label>
+            <input class="form-control" name="slug" required pattern="[a-zA-Z0-9][a-zA-Z0-9_-]*"/>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Name</label>
+            <input class="form-control" name="name" required/>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Kind</label>
+            <input class="form-control" name="kind" value="job"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Period (seconds)</label>
+            <input class="form-control" name="period_s" type="number" value="86400"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Grace (seconds)</label>
+            <input class="form-control" name="grace_s" type="number" value="3600"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Tags</label>
+            <input class="form-control" name="tags" placeholder="backup,nightly"/>
+          </div>
+          <div class="col-12">
+            <label class="form-check">
+              <input class="form-check-input" type="checkbox" name="alert_on_warn"/>
+              <span class="form-check-label">Alert on warn</span>
+            </label>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary" type="submit">Save check</button>
+          </div>
+        </form>
+        <div id="check-result" class="mt-2 text-secondary"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Mint token</h3></div>
+      <div class="card-body">
+        <form id="token-form" class="row g-2">
+          <div class="col-6">
+            <label class="form-label">Role</label>
+            <select class="form-select" name="role">
+              <option value="host">host</option>
+              <option value="collector">collector</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Host bind (host role)</label>
+            <input class="form-control" name="host" placeholder="laptop"/>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary" type="submit">Create token</button>
+          </div>
+        </form>
+        <div id="token-result" class="mt-2 text-secondary"></div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title">Test alert</h3></div>
+      <div class="card-body">
+        <button class="btn" id="test-alert-btn" type="button">Queue synthetic alert</button>
+        <div id="alert-result" class="mt-2 text-secondary"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <div class="card-header"><h3 class="card-title">Live checks</h3></div>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <thead><tr><th>Slug</th><th>Status</th><th>Last ping</th></tr></thead>
+      <tbody>
+        <% for (const c of it.checks) { %>
+          <tr>
+            <td><code><%= c.slug %></code></td>
+            <td><%= c.status %></td>
+            <td><%= c.last_ping_at ? new Date(c.last_ping_at * 1000).toISOString() : '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

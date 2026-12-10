@@ -1,0 +1,67 @@
+<div class="page-header d-print-none mb-3">
+  <h2 class="page-title">Run <code><%= it.run.host %></code> / <code><%= it.run.nonce %></code></h2>
+  <div class="text-secondary">
+    check <code><%= it.run.check_slug %></code>
+    · outcome <%= it.run.outcome || '—' %>
+    <% if (it.run.result != null) { %>· result <%= it.run.result %><% } %>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Pings</h3></div>
+      <div class="table-responsive">
+        <table class="table table-sm card-table">
+          <thead><tr><th>Phase</th><th>Outcome</th><th>Client ts</th><th>Summary</th></tr></thead>
+          <tbody>
+            <% for (const p of it.pings) { %>
+              <tr>
+                <td><%= p.phase %></td>
+                <td><%= p.outcome || '—' %></td>
+                <td><%= new Date(p.client_ts / 1000).toISOString() %></td>
+                <td><%= p.summary || '—' %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Flags</h3></div>
+      <div class="card-body">
+        <% if (!it.flags.length) { %>
+          <p class="text-secondary mb-0">None</p>
+        <% } else { %>
+          <ul class="mb-0">
+            <% for (const f of it.flags) { %>
+              <li><strong><%= f.kind %></strong> — <%= f.detail %></li>
+            <% } %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title">Storage</h3></div>
+      <div class="card-body">
+        <code><%= it.run.storage_path || '(not pulled)' %></code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (it.manifest) { %>
+  <div class="card mt-3">
+    <div class="card-header"><h3 class="card-title">manifest.json</h3></div>
+    <div class="card-body"><pre class="mb-0"><%= JSON.stringify(it.manifest, null, 2) %></pre></div>
+  </div>
+<% } %>
+
+<% if (it.runLog != null) { %>
+  <div class="card mt-3">
+    <div class="card-header"><h3 class="card-title">run.log</h3></div>
+    <div class="card-body"><pre class="mb-0"><%= it.runLog %></pre></div>
+  </div>
+<% } %>

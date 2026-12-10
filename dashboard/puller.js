@@ -14,6 +14,7 @@ import {
   listUnpulledBundles,
 } from './libraries/collector.js';
 import { storeBundle } from './libraries/bundleStore.js';
+import { reconcile } from './libraries/reconcile.js';
 
 const endpoint = process.env.HEIMDALL_ENDPOINT;
 const token = process.env.HEIMDALL_COLLECTOR_TOKEN || process.env.HEIMDALL_TOKEN;
@@ -141,11 +142,12 @@ async function tick() {
   const db = getDb();
   const pingCount = await pullPings(db);
   const bundles = await pullBundles(db);
+  const flags = reconcile(db);
   db.prepare(
     `INSERT INTO meta (k, v) VALUES ('last_puller_at', ?)
      ON CONFLICT(k) DO UPDATE SET v = excluded.v`,
   ).run(String(Math.floor(Date.now() / 1000)));
-  writeLog('info', 'puller tick', { pings: pingCount, bundles });
+  writeLog('info', 'puller tick', { pings: pingCount, bundles, reconcile: flags });
 }
 
 async function main() {

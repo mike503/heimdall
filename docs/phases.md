@@ -26,4 +26,8 @@
 
 **Ops:** mint a collector-role token for the puller; place age private key at `HEIMDALL_AGE_KEY_PATH`; apply D1 migration `0003_bundles` and redeploy the collector; set host `HEIMDALL_AGE_RECIPIENT` to the matching public key.
 
-**Dashboard:** admin UI + history browser remain **phase 4**.
+## Phase 4 status
+
+**Done:** dashboard admin UI (upsert checks, mint host/collector tokens, test alert); run browser (`/runs`, run detail with manifest/`run.log`); reconciliation flags (`detail_missing`, `orphan_bundle`, `outcome_mismatch`) on puller tick + `/digest`; digest page.
+
+**Still open / polish:** analyzer plug-in interface, charts, nightly emailed digests, vendored Tablerock UI (CDN Tabler for now).

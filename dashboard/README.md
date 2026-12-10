@@ -1,6 +1,6 @@
 # Heimdall dashboard (home)
 
-Home console: pull history/bundles from the Cloudflare collector into local storage, and (phase 4) administer checks/tokens via the collector admin API.
+Home console: pull history/bundles from the Cloudflare collector into local storage, administer checks/tokens, browse runs, and review reconciliation flags/digests.
 
 Ping wire format: [docs/protocol.md](../docs/protocol.md).
 
@@ -22,7 +22,8 @@ npm start              # :8788
 npm run puller -- --once
 ```
 
-The home page prefers **live `/v1/status`** from the collector when credentials are set.
+Pages: `/` checks, `/runs` history, `/admin` checks/tokens, `/flags`, `/digest`.  
+Live `/v1/status` when `HEIMDALL_ENDPOINT` + token are set; admin actions need `HEIMDALL_ADMIN_TOKEN` (or admin bearer).
 
 ## Puller
 

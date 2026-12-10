@@ -3,17 +3,17 @@
     <div class="col-auto">
       <h2 class="page-title">Checks</h2>
       <div class="text-secondary">
-        <% if (it.source === 'worker') { %>
-          Live from Worker
+        <% if (it.source === 'collector') { %>
+          Live from collector
           <% if (it.lastCronAt) { %>
             · last cron <%= new Date(it.lastCronAt * 1000).toISOString() %>
           <% } %>
         <% } else { %>
           Local SQLite
           <% if (it.remoteError) { %>
-            · Worker: <%= it.remoteError %>
+            · collector: <%= it.remoteError %>
           <% } else { %>
-            · set HEIMDALL_ENDPOINT + collector/admin token for live status
+            · set HEIMDALL_ENDPOINT + token for live status
           <% } %>
         <% } %>
       </div>
@@ -31,23 +31,19 @@
           <th>Status</th>
           <th>Last ping</th>
           <th>Next due</th>
-          <th>Summary</th>
         </tr>
       </thead>
       <tbody>
         <% if (!it.checks.length) { %>
-          <tr>
-            <td colspan="6" class="text-secondary">No checks yet.</td>
-          </tr>
+          <tr><td colspan="5" class="text-secondary">No checks yet.</td></tr>
         <% } %>
         <% for (const c of it.checks) { %>
           <tr>
-            <td><code><%= c.slug %></code></td>
+            <td><a href="/runs?q=<%= encodeURIComponent(c.slug) %>"><code><%= c.slug %></code></a></td>
             <td><%= c.kind || '—' %></td>
-            <td><%= c.status || '—' %></td>
+            <td><span class="status-<%= c.status || 'new' %>"><%= c.status || '—' %></span></td>
             <td><%= c.last_ping_at ? new Date(c.last_ping_at * 1000).toISOString() : '—' %></td>
             <td><%= c.next_due_at ? new Date(c.next_due_at * 1000).toISOString() : '—' %></td>
-            <td><%= c.last_summary || c.summary || '—' %></td>
           </tr>
         <% } %>
       </tbody>

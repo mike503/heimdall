@@ -1,0 +1,58 @@
+<script>
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+document.getElementById('check-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const slug = fd.get('slug');
+  const body = {
+    name: fd.get('name'),
+    kind: fd.get('kind') || 'job',
+    period_s: Number(fd.get('period_s') || 0) || null,
+    grace_s: Number(fd.get('grace_s') || 3600),
+    tags: fd.get('tags') || '',
+    alert_on_warn: fd.get('alert_on_warn') === 'on',
+  };
+  const out = document.getElementById('check-result');
+  try {
+    const data = await postJson('/api/admin/checks/' + encodeURIComponent(slug), body);
+    out.textContent = 'Saved ' + (data.slug || slug);
+  } catch (err) {
+    out.textContent = String(err.message || err);
+  }
+});
+
+document.getElementById('token-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const out = document.getElementById('token-result');
+  try {
+    const data = await postJson('/api/admin/tokens', {
+      role: fd.get('role'),
+      host: fd.get('host') || null,
+    });
+    out.innerHTML = 'Token: <code>' + (data.token || '') + '</code> (copy now)';
+  } catch (err) {
+    out.textContent = String(err.message || err);
+  }
+});
+
+document.getElementById('test-alert-btn')?.addEventListener('click', async () => {
+  const out = document.getElementById('alert-result');
+  try {
+    const data = await postJson('/api/admin/test-alert', {});
+    out.textContent = JSON.stringify(data);
+  } catch (err) {
+    out.textContent = String(err.message || err);
+  }
+});
+</script>

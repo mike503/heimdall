@@ -1,6 +1,7 @@
-import { createHash } from 'crypto';
-import { mkdirSync, writeFileSync } from 'fs';
+import { createHash, randomBytes } from 'crypto';
+import { mkdirSync, writeFileSync, readFileSync, unlinkSync } from 'fs';
 import { join } from 'path';
+import { tmpdir } from 'os';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 
@@ -10,24 +11,50 @@ export function sha256Hex(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
 
-/** Decrypt age ciphertext with a private key file (age CLI). */
+/** Decrypt age ciphertext with a private key file (age CLI; file I/O — stdin hangs under execFile). */
 export async function ageDecrypt(ciphertext, keyPath) {
-  const { stdout } = await execFileAsync('age', ['-d', '-i', keyPath], {
-    encoding: 'buffer',
-    maxBuffer: 64 * 1024 * 1024,
-    input: ciphertext,
-  });
-  return stdout;
+  const id = randomBytes(8).toString('hex');
+  const inPath = join(tmpdir(), `heimdall-in-${id}.age`);
+  const outPath = join(tmpdir(), `heimdall-out-${id}.bin`);
+  try {
+    writeFileSync(inPath, ciphertext, { mode: 0o600 });
+    await execFileAsync('age', ['-d', '-i', keyPath, '-o', outPath, inPath], {
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 60_000,
+    });
+    return readFileSync(outPath);
+  } finally {
+    try {
+      unlinkSync(inPath);
+    } catch {
+      /* ignore */
+    }
+    try {
+      unlinkSync(outPath);
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 /** Extract gzipped tar buffer into destDir via system tar. */
 export async function extractTarGz(buf, destDir) {
   mkdirSync(destDir, { recursive: true });
-  await execFileAsync('tar', ['-xzf', '-', '-C', destDir], {
-    encoding: 'buffer',
-    maxBuffer: 64 * 1024 * 1024,
-    input: buf,
-  });
+  const id = randomBytes(8).toString('hex');
+  const tarPath = join(tmpdir(), `heimdall-tar-${id}.tar.gz`);
+  try {
+    writeFileSync(tarPath, buf, { mode: 0o600 });
+    await execFileAsync('tar', ['-xzf', tarPath, '-C', destDir], {
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 60_000,
+    });
+  } finally {
+    try {
+      unlinkSync(tarPath);
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 /**

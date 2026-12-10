@@ -1,0 +1,38 @@
+<div class="page-header d-print-none mb-3">
+  <h2 class="page-title">Flags</h2>
+  <div class="text-secondary">Reconciliation findings (detail missing, orphan bundle, outcome mismatch).</div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Kind</th>
+          <th>Check</th>
+          <th>Run</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!it.flags.length) { %>
+          <tr><td colspan="5" class="text-secondary">No flags.</td></tr>
+        <% } %>
+        <% for (const f of it.flags) { %>
+          <tr>
+            <td><%= new Date(f.created_at * 1000).toISOString() %></td>
+            <td><%= f.kind %></td>
+            <td><code><%= f.check_slug || '—' %></code></td>
+            <td>
+              <% if (f.host && f.nonce) { %>
+                <a href="/runs/<%= encodeURIComponent(f.host) %>/<%= encodeURIComponent(f.nonce) %>"><code><%= f.host %>/<%= f.nonce.slice(0,8) %>…</code></a>
+              <% } else { %>—<% } %>
+            </td>
+            <td><%= f.detail %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

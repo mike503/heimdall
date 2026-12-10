@@ -1,0 +1,46 @@
+<div class="page-header d-print-none mb-3">
+  <div class="row align-items-center">
+    <div class="col">
+      <h2 class="page-title">Runs</h2>
+      <div class="text-secondary">Local history from the puller (pings + stored bundles).</div>
+    </div>
+    <div class="col-auto">
+      <form class="d-flex gap-2" method="get" action="/runs">
+        <input class="form-control" name="q" value="<%= it.q || '' %>" placeholder="host / nonce / check"/>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>Host</th>
+          <th>Nonce</th>
+          <th>Outcome</th>
+          <th>Finished</th>
+          <th>Bundle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!it.runs.length) { %>
+          <tr><td colspan="6" class="text-secondary">No runs yet — run the puller.</td></tr>
+        <% } %>
+        <% for (const r of it.runs) { %>
+          <tr>
+            <td><code><%= r.check_slug %></code></td>
+            <td><%= r.host %></td>
+            <td><a href="/runs/<%= encodeURIComponent(r.host) %>/<%= encodeURIComponent(r.nonce) %>"><code><%= r.nonce.slice(0, 8) %>…</code></a></td>
+            <td><%= r.outcome || '—' %><% if (r.result != null) { %> (<%= r.result %>)<% } %></td>
+            <td><%= r.finished_at ? new Date(r.finished_at / 1000).toISOString() : '—' %></td>
+            <td><%= r.storage_path ? 'yes' : '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

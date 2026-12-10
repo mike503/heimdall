@@ -4,7 +4,6 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title><%= it.title ? it.title + ' — Heimdall' : 'Heimdall' %></title>
-    <!-- Scaffold: Tabler CDN. Phase 4 vendors Tabler + syncs @tablerock/ui like other apps. -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css"/>
     <link rel="stylesheet" href="/css/heimdall.css"/>
   </head>
@@ -15,8 +14,12 @@
           <h1 class="navbar-brand navbar-brand-autodark mb-0">
             <a href="/">Heimdall</a>
           </h1>
-          <div class="navbar-nav flex-row order-md-last">
-            <span class="nav-link disabled">collator</span>
+          <div class="navbar-nav flex-row flex-wrap ms-md-auto">
+            <a class="nav-link<%= it.active === 'checks' ? ' active' : '' %>" href="/">Checks</a>
+            <a class="nav-link<%= it.active === 'runs' ? ' active' : '' %>" href="/runs">Runs</a>
+            <a class="nav-link<%= it.active === 'flags' ? ' active' : '' %>" href="/flags">Flags</a>
+            <a class="nav-link<%= it.active === 'digest' ? ' active' : '' %>" href="/digest">Digest</a>
+            <a class="nav-link<%= it.active === 'admin' ? ' active' : '' %>" href="/admin">Admin</a>
           </div>
         </div>
       </header>

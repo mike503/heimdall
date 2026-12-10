@@ -1,0 +1,68 @@
+<div class="page-header d-print-none mb-3">
+  <h2 class="page-title">Digest</h2>
+  <div class="text-secondary">
+    Last <%= it.digest.hours %>h · generated <%= new Date(it.digest.generated_at * 1000).toISOString() %>
+  </div>
+</div>
+
+<div class="row row-cards mb-3">
+  <div class="col-sm-4">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="subheader">Checks</div>
+        <div class="h1 mb-0"><%= it.digest.checks_total %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="subheader">Down</div>
+        <div class="h1 mb-0"><%= it.digest.checks_down.length %></div>
+        <div class="text-secondary"><%= it.digest.checks_down.join(', ') || '—' %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="subheader">Flags</div>
+        <div class="h1 mb-0"><%= it.digest.flags.length %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title">Recent ends</h3></div>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <thead><tr><th>Check</th><th>Host</th><th>Outcome</th><th>Summary</th></tr></thead>
+      <tbody>
+        <% for (const r of it.digest.runs) { %>
+          <tr>
+            <td><code><%= r.check_slug %></code></td>
+            <td><a href="/runs/<%= encodeURIComponent(r.host) %>/<%= encodeURIComponent(r.nonce) %>"><%= r.host %></a></td>
+            <td><%= r.outcome %></td>
+            <td><%= r.summary || '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Flags</h3></div>
+  <div class="card-body">
+    <% if (!it.digest.flags.length) { %>
+      <p class="text-secondary mb-0">None in window.</p>
+    <% } else { %>
+      <ul class="mb-0">
+        <% for (const f of it.digest.flags) { %>
+          <li><strong><%= f.kind %></strong> <%= f.check_slug %> — <%= f.detail %></li>
+        <% } %>
+      </ul>
+    <% } %>
+  </div>
+</div>
