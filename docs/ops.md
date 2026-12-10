@@ -43,11 +43,18 @@ HEIMDALL_DB=/data/heimdall.sqlite HEIMDALL_STORAGE=/data/runs \
   node scripts/restore-drill.mjs
 ```
 
+Re-link existing decrypted bundles into `runs.storage_path` (also runs each puller tick):
+
+```bash
+HEIMDALL_DB=/data/heimdall.sqlite HEIMDALL_STORAGE=/data/runs \
+  node scripts/restore-drill.mjs --relink
+```
+
 To force a meta rebuild (moves sqlite aside):
 
 ```bash
 HEIMDALL_DB=/data/heimdall.sqlite node scripts/restore-drill.mjs --reset-db
-# then restart puller / dashboard
+# then restart puller / dashboard; puller re-links storage automatically
 ```
 
 Manual steps:

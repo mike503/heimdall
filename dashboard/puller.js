@@ -17,6 +17,7 @@ import {
 import { storeBundle } from './libraries/bundleStore.js';
 import { reconcile } from './libraries/reconcile.js';
 import { runAnalyzers } from './libraries/analyzers.js';
+import { relinkStorage } from './libraries/relink.js';
 
 const endpoint = process.env.HEIMDALL_ENDPOINT;
 const token = process.env.HEIMDALL_COLLECTOR_TOKEN || process.env.HEIMDALL_TOKEN;
@@ -189,6 +190,7 @@ async function tick() {
   const pingCount = await pullPings(db);
   const alertCount = await pullAlerts(db);
   const bundles = await pullBundles(db);
+  const relink = relinkStorage(db, storageRoot);
   const analyzed = runAnalyzers(db);
   const flags = reconcile(db);
   db.prepare(
@@ -199,6 +201,7 @@ async function tick() {
     pings: pingCount,
     alerts: alertCount,
     bundles,
+    relink,
     analyzers: analyzed,
     reconcile: flags,
   });

@@ -5,17 +5,25 @@
  * Default: verify storage + sqlite are readable (safe, non-destructive).
  *   node scripts/restore-drill.mjs
  *
+ * Relink on-disk bundles → runs.storage_path:
+ *   node scripts/restore-drill.mjs --relink
+ *
  * Aggressive (moves sqlite aside so puller rebuilds meta):
  *   node scripts/restore-drill.mjs --reset-db
  *
  * Env: HEIMDALL_DB, HEIMDALL_STORAGE, HEIMDALL_AGE_KEY_PATH
  */
-import { existsSync, renameSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, renameSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const here = dirname(fileURLToPath(import.meta.url));
+const dashboardRoot = join(here, '../dashboard');
+
 const resetDb = process.argv.includes('--reset-db');
+const doRelink = process.argv.includes('--relink');
 const dryOnly = process.argv.includes('--dry-run') || !resetDb;
 
 const dbPath = resolve(process.env.HEIMDALL_DB || '/data/heimdall.sqlite');
@@ -31,6 +39,16 @@ function warn(msg) {
 }
 function fail(msg) {
   report.push(`FAIL ${msg}`);
+}
+
+function openSqlite(path, { readonly = false } = {}) {
+  let Database;
+  try {
+    Database = require('better-sqlite3');
+  } catch {
+    Database = require(join(dashboardRoot, 'node_modules/better-sqlite3'));
+  }
+  return new Database(path, readonly ? { readonly: true, fileMustExist: true } : undefined);
 }
 
 if (existsSync(storage)) {
@@ -55,8 +73,7 @@ if (existsSync(dbPath)) {
   const sz = statSync(dbPath).size;
   ok(`sqlite ${dbPath} (${sz} bytes)`);
   try {
-    const Database = require('better-sqlite3');
-    const db = new Database(dbPath, { readonly: true, fileMustExist: true });
+    const db = openSqlite(dbPath, { readonly: true });
     const tables = db
       .prepare(`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name`)
       .all()
@@ -64,26 +81,14 @@ if (existsSync(dbPath)) {
     db.close();
     ok(`sqlite tables: ${tables.join(', ') || '(none)'}`);
   } catch (err) {
-    // better-sqlite3 may only be resolvable from dashboard/
-    try {
-      const Database = require(join(
-        dirname(new URL(import.meta.url).pathname),
-        '../dashboard/node_modules/better-sqlite3',
-      ));
-      const db = new Database(dbPath, { readonly: true, fileMustExist: true });
-      const n = db.prepare(`SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table'`).get().c;
-      db.close();
-      ok(`sqlite opens (${n} tables)`);
-    } catch (err2) {
-      warn(`could not open sqlite with better-sqlite3: ${err2.message}`);
-    }
+    warn(`could not open sqlite with better-sqlite3: ${err.message}`);
   }
 } else {
   warn(`sqlite missing: ${dbPath}`);
 }
 
 if (resetDb && existsSync(dbPath)) {
-  if (dryOnly && process.argv.includes('--dry-run')) {
+  if (process.argv.includes('--dry-run')) {
     warn(`would rename ${dbPath} → ${dbPath}.bak.<ts>`);
   } else {
     const bak = `${dbPath}.bak.${Date.now()}`;
@@ -94,9 +99,22 @@ if (resetDb && existsSync(dbPath)) {
   warn('nothing to reset (sqlite already absent)');
 }
 
+if (doRelink && existsSync(dbPath) && existsSync(storage)) {
+  try {
+    const { relinkStorage } = await import(
+      pathToFileURL(join(dashboardRoot, 'libraries/relink.js')).href
+    );
+    const db = openSqlite(dbPath);
+    db.exec(readFileSync(join(dashboardRoot, 'schema.sql'), 'utf8'));
+    const result = relinkStorage(db, storage);
+    db.close();
+    ok(`relink scanned=${result.scanned} linked=${result.linked}`);
+  } catch (err) {
+    fail(`relink: ${err.message}`);
+  }
+}
+
 console.log(report.join('\n'));
-console.log(
-  dryOnly && !resetDb
-    ? '\n(non-destructive check only; pass --reset-db to move sqlite aside)'
-    : '',
-);
+if (dryOnly && !resetDb && !doRelink) {
+  console.log('\n(non-destructive check only; pass --reset-db or --relink)');
+}
