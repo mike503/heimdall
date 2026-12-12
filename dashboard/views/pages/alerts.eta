@@ -39,7 +39,7 @@
         <% } %>
         <% for (const a of it.alerts) { %>
           <tr>
-            <td><%= new Date(a.ts * 1000).toISOString() %></td>
+            <td><%= it.fmtMinute(a.ts) %></td>
             <td><%= a.kind %></td>
             <td><code><%= a.check_slug || '—' %></code></td>
             <td><%= a.channel %></td>

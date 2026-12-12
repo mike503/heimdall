@@ -36,7 +36,7 @@
             <td><%= r.host %></td>
             <td><a href="/runs/<%= encodeURIComponent(r.host) %>/<%= encodeURIComponent(r.nonce) %>"><code><%= r.nonce.slice(0, 8) %>…</code></a></td>
             <td><%= r.outcome || '—' %><% if (r.result != null) { %> (<%= r.result %>)<% } %></td>
-            <td><%= r.finished_at ? new Date(r.finished_at / 1000).toISOString() : '—' %></td>
+            <td><%= it.fmtMinute(r.finished_at) %></td>
             <td><%= r.storage_path ? 'yes' : '—' %></td>
           </tr>
         <% } %>

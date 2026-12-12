@@ -1,7 +1,7 @@
 <div class="page-header d-print-none mb-3">
   <h2 class="page-title">Digest</h2>
   <div class="text-secondary">
-    Last <%= it.digest.hours %>h · generated <%= new Date(it.digest.generated_at * 1000).toISOString() %>
+    Last <%= it.digest.hours %>h · generated <%= it.fmtMinute(it.digest.generated_at) %>
   </div>
 </div>
 
@@ -79,7 +79,7 @@
         <% } %>
         <% for (const a of digAlerts) { %>
           <tr>
-            <td><%= new Date(a.ts * 1000).toISOString() %></td>
+            <td><%= it.fmtMinute(a.ts) %></td>
             <td><%= a.kind %> <%= a.check_slug ? '(' + a.check_slug + ')' : '' %></td>
             <td><%= a.channel %></td>
             <td><%= a.delivered ? 'delivered' : (a.error ? 'error' : 'pending') %></td>

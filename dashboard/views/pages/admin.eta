@@ -109,7 +109,7 @@
             <td><code class="text-secondary"><%= t.id.slice(0, 8) %>…</code></td>
             <td><%= t.role %></td>
             <td><%= t.host || '—' %></td>
-            <td><%= t.created_at ? new Date(t.created_at * 1000).toISOString() : '—' %></td>
+            <td><%= it.fmtMinute(t.created_at) %></td>
             <td><%= t.revoked_at ? 'revoked' : 'active' %></td>
             <td>
               <% if (!t.revoked_at) { %>
@@ -133,7 +133,7 @@
           <tr>
             <td><code><%= c.slug %></code></td>
             <td><%= c.status %></td>
-            <td><%= c.last_ping_at ? new Date(c.last_ping_at * 1000).toISOString() : '—' %></td>
+            <td><%= it.fmtMinute(c.last_ping_at) %></td>
           </tr>
         <% } %>
       </tbody>

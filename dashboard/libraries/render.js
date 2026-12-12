@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Eta } from 'eta';
+import { fmtExact, fmtMinute } from './time.js';
 
 let viewsRoot;
 let appName = 'Heimdall';
@@ -30,6 +31,8 @@ export async function renderPage(req, res, pageName, data = {}) {
     const pageScripts = await readFile(scriptsPath, 'utf8').catch(() => '');
     const templateData = {
       appName,
+      fmtMinute,
+      fmtExact,
       ...data,
       user: req.user || null,
     };

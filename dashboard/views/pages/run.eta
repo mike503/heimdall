@@ -19,7 +19,7 @@
               <tr>
                 <td><%= p.phase %></td>
                 <td><%= p.outcome || '—' %></td>
-                <td><%= new Date(p.client_ts / 1000).toISOString() %></td>
+                <td><%= it.fmtExact(p.client_ts) %></td>
                 <td><%= p.summary || '—' %></td>
               </tr>
             <% } %>

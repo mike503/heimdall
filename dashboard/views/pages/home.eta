@@ -7,7 +7,7 @@
         <% if (it.source === 'collector') { %>
           live from collector
           <% if (it.lastCronAt) { %>
-            · last cron <%= new Date(it.lastCronAt * 1000).toISOString() %>
+            · last cron <%= it.fmtMinute(it.lastCronAt) %>
           <% } %>
         <% } else { %>
           local SQLite
@@ -58,8 +58,8 @@
             <td><a href="/runs?q=<%= encodeURIComponent(c.slug) %>"><code><%= c.slug %></code></a></td>
             <td><%= c.kind || '—' %></td>
             <td><span class="status-<%= c.status || 'new' %>"><%= c.status || '—' %></span></td>
-            <td><%= c.last_ping_at ? new Date(c.last_ping_at * 1000).toISOString() : '—' %></td>
-            <td><%= c.next_due_at ? new Date(c.next_due_at * 1000).toISOString() : '—' %></td>
+            <td><%= it.fmtMinute(c.last_ping_at) %></td>
+            <td><%= it.fmtMinute(c.next_due_at) %></td>
           </tr>
         <% } %>
       </tbody>
