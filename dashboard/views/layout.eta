@@ -5,7 +5,70 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title><%= it.title ? it.title + ' — Heimdall' : 'Heimdall' %></title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css"/>
-    <link rel="stylesheet" href="/css/heimdall.css"/>
+    <link rel="stylesheet" href="/css/heimdall.css?v=3"/>
+    <style>
+      /* Critical nav — inlined so tabs never depend on a separate CSS fetch/cache */
+      .heimdall-top {
+        border-bottom: 1px solid #e6e7e9;
+        background: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .heimdall-top-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+      .heimdall-brand {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #1e293b !important;
+        text-decoration: none !important;
+      }
+      .heimdall-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.3rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 0.25rem;
+        border: 1px solid #cfd5de;
+        border-radius: 0.6rem;
+        background: #eef1f5;
+        width: max-content;
+        max-width: 100%;
+      }
+      .heimdall-tab {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 0.9rem;
+        border-radius: 0.4rem;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #475569 !important;
+        text-decoration: none !important;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .heimdall-tab.active {
+        background: #206bc4 !important;
+        border-color: #206bc4;
+        color: #fff !important;
+      }
+      @media (min-width: 768px) {
+        .heimdall-top-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+    </style>
   </head>
   <body class="layout-fluid">
     <div class="page">
