@@ -2,8 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Eta } from 'eta';
 import { fmtExact, fmtMinute } from './time.js';
+import { assetUrl } from './assets.js';
 
 let viewsRoot;
+let publicRoot;
 let appName = 'Heimdall';
 let eta;
 let writeLog = () => {};
@@ -12,6 +14,7 @@ let writeLog = () => {};
 export function configureRender(options = {}) {
   if (!options.viewsRoot) throw new Error('configureRender requires viewsRoot');
   viewsRoot = options.viewsRoot;
+  publicRoot = options.publicRoot || join(viewsRoot, '..', 'public');
   appName = options.appName || appName;
   writeLog = options.writeLog || writeLog;
   eta = new Eta({
@@ -20,6 +23,10 @@ export function configureRender(options = {}) {
     autoEscape: false,
   });
   return eta;
+}
+
+function asset(urlPath) {
+  return assetUrl(publicRoot, urlPath);
 }
 
 export async function renderPage(req, res, pageName, data = {}) {
@@ -31,6 +38,7 @@ export async function renderPage(req, res, pageName, data = {}) {
     const pageScripts = await readFile(scriptsPath, 'utf8').catch(() => '');
     const templateData = {
       appName,
+      asset,
       fmtMinute,
       fmtExact,
       ...data,

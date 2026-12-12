@@ -20,6 +20,7 @@ const port = Number(process.env.HEIMDALL_PORT || 8788);
 // can swap to the real package + vendored @tablerock/ui assets.
 configureRender({
   viewsRoot,
+  publicRoot: join(__dirname, 'public'),
   appName: 'Heimdall',
   writeLog: (level, msg, err) => writeLog(String(level).toLowerCase(), msg, err),
 });
