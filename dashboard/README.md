@@ -55,6 +55,8 @@ docker compose up -d --build
 
 `PULL_POLICY=build` stops Compose from treating the local tag as a Docker Hub pull.
 
+Host publish port defaults to **8788** (`DASHBOARD_HOST_PORT`) — keep that aligned with nginx `proxy_pass`. Do not reuse `HEIMDALL_PORT` for the publish mapping (shell/env collisions remap the wrong host port).
+
 `.dockerignore` excludes host `node_modules` so `better-sqlite3` is compiled for the image glibc, not the host’s.
 
 ### Build / push to GHCR

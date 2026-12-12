@@ -11,7 +11,8 @@ services:
     # missing = pull GHCR only if not cached; local builds should set PULL_POLICY=build
     pull_policy: ${PULL_POLICY:-missing}
     ports:
-      - "${HEIMDALL_PORT:-8788}:8788"
+      # Host publish port only — do not reuse HEIMDALL_PORT (app listen / env_file).
+      - "${DASHBOARD_HOST_PORT:-8788}:8788"
     env_file:
       - path: .env
         required: false
