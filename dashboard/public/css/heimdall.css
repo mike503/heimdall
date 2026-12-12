@@ -1,14 +1,109 @@
 /* Heimdall dashboard — thin local overrides on Tabler */
-.navbar-brand a {
+
+.heimdall-top {
+  border-bottom: 1px solid var(--tblr-border-color, #e6e7e9);
+  background: var(--tblr-bg-surface, #fff);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.heimdall-top-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.65rem;
+  padding-bottom: 0;
+}
+
+.heimdall-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.2;
+  padding-bottom: 0.15rem;
+}
+
+.heimdall-brand:hover {
   color: inherit;
   text-decoration: none;
 }
-.nav-link.active {
-  font-weight: 600;
+
+/* Horizontal primary tabs — scroll on narrow viewports, no wrap mess */
+.heimdall-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0 -0.25rem;
+  padding: 0 0.25rem 0;
 }
+
+.heimdall-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.heimdall-tab {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: -1px;
+  color: var(--tblr-secondary, #667382);
+  text-decoration: none;
+  font-size: 0.925rem;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.heimdall-tab:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.heimdall-tab.active {
+  color: inherit;
+  font-weight: 600;
+  border-bottom-color: var(--tblr-primary, #206bc4);
+}
+
+@media (min-width: 768px) {
+  .heimdall-top-inner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.75rem;
+  }
+
+  .heimdall-brand {
+    padding-bottom: 0.55rem;
+  }
+
+  .heimdall-tabs {
+    margin: 0;
+    padding: 0;
+  }
+}
+
 .status-down { color: #d63939; font-weight: 600; }
 .status-up { color: #2fb344; }
 .status-started { color: #f76707; }
+
+.heimdall-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.heimdall-subnav a {
+  color: var(--tblr-secondary, #667382);
+}
+
 pre {
   white-space: pre-wrap;
   word-break: break-word;

@@ -9,19 +9,15 @@
   </head>
   <body class="layout-fluid">
     <div class="page">
-      <header class="navbar navbar-expand-md navbar-light d-print-none">
-        <div class="container-xl">
-          <h1 class="navbar-brand navbar-brand-autodark mb-0">
-            <a href="/">Heimdall</a>
-          </h1>
-          <div class="navbar-nav flex-row flex-wrap ms-md-auto">
-            <a class="nav-link<%= it.active === 'checks' ? ' active' : '' %>" href="/">Checks</a>
-            <a class="nav-link<%= it.active === 'runs' ? ' active' : '' %>" href="/runs">Runs</a>
-            <a class="nav-link<%= it.active === 'alerts' ? ' active' : '' %>" href="/alerts">Alerts</a>
-            <a class="nav-link<%= it.active === 'flags' ? ' active' : '' %>" href="/flags">Flags</a>
-            <a class="nav-link<%= it.active === 'digest' ? ' active' : '' %>" href="/digest">Digest</a>
-            <a class="nav-link<%= it.active === 'admin' ? ' active' : '' %>" href="/admin">Admin</a>
-          </div>
+      <header class="heimdall-top d-print-none">
+        <div class="container-xl heimdall-top-inner">
+          <a class="heimdall-brand" href="/">Heimdall</a>
+          <nav class="heimdall-tabs" aria-label="Primary">
+            <a class="heimdall-tab<%= it.active === 'status' ? ' active' : '' %>" href="/">Status</a>
+            <a class="heimdall-tab<%= it.active === 'runs' ? ' active' : '' %>" href="/runs">Runs</a>
+            <a class="heimdall-tab<%= it.active === 'alerts' ? ' active' : '' %>" href="/alerts">Alerts</a>
+            <a class="heimdall-tab<%= it.active === 'settings' ? ' active' : '' %>" href="/admin">Settings</a>
+          </nav>
         </div>
       </header>
       <div class="page-wrapper">

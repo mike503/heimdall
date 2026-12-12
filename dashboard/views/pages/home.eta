@@ -1,15 +1,16 @@
 <div class="page-header d-print-none mb-3">
   <div class="row align-items-center">
-    <div class="col-auto">
-      <h2 class="page-title">Checks</h2>
+    <div class="col">
+      <h2 class="page-title">Status</h2>
       <div class="text-secondary">
+        Check-in health (up / down) ·
         <% if (it.source === 'collector') { %>
-          Live from collector
+          live from collector
           <% if (it.lastCronAt) { %>
             · last cron <%= new Date(it.lastCronAt * 1000).toISOString() %>
           <% } %>
         <% } else { %>
-          Local SQLite
+          local SQLite
           <% if (it.remoteError) { %>
             · collector: <%= it.remoteError %>
           <% } else { %>
@@ -20,6 +21,12 @@
     </div>
   </div>
 </div>
+
+<nav class="heimdall-subnav" aria-label="Status extras">
+  <a href="/digest">Digest</a>
+  <a href="/flags">Flags</a>
+  <a href="/runs">Recent runs</a>
+</nav>
 
 <div class="card mb-3">
   <div class="card-header"><h3 class="card-title">Runs (7d)</h3>

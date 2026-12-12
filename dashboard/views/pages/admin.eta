@@ -1,6 +1,6 @@
 <div class="page-header d-print-none mb-3">
-  <h2 class="page-title">Admin</h2>
-  <div class="text-secondary">Create/edit checks and mint tokens via the collector admin API.</div>
+  <h2 class="page-title">Settings</h2>
+  <div class="text-secondary">Define checks, mint/revoke tokens, test alert channels.</div>
 </div>
 
 <% if (it.flash) { %>

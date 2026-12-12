@@ -62,8 +62,8 @@ router.get('/', async (req, res) => {
   const chart = stackedBarsSvg(runsByDay(db, { days: 7 }));
 
   return renderPage(req, res, 'home', {
-    title: 'Checks',
-    ...nav('checks'),
+    title: 'Status',
+    ...nav('status'),
     checks,
     source,
     lastCronAt: remote.last_cron_at,
@@ -163,7 +163,7 @@ router.get('/admin', async (req, res) => {
   }
   return renderPage(req, res, 'admin', {
     title: 'Admin',
-    ...nav('admin'),
+    ...nav('settings'),
     checks: remote.checks || [],
     tokens,
     tokensError,
