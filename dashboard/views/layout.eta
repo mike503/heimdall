@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title><%= it.title ? it.title + ' — Heimdall' : 'Heimdall' %></title>
+    <link rel="stylesheet" href="<%= it.asset('/vendor/tabler/tabler.min.css') %>"/>
+    <link rel="stylesheet" href="<%= it.asset('/css/heimdall.css') %>"/>
+  </head>
+  <body class="layout-fluid">
+    <div class="page">
+      <header class="heimdall-top d-print-none">
+        <div class="container-xl heimdall-top-inner">
+          <a class="heimdall-brand" href="/">Heimdall</a>
+          <nav class="heimdall-tabs" aria-label="Primary">
+            <a class="heimdall-tab<%= it.active === 'status' ? ' active' : '' %>" href="/">Status</a>
+            <a class="heimdall-tab<%= it.active === 'runs' ? ' active' : '' %>" href="/runs">Runs</a>
+            <a class="heimdall-tab<%= it.active === 'alerts' ? ' active' : '' %>" href="/alerts">Alerts</a>
+            <a class="heimdall-tab<%= it.active === 'settings' ? ' active' : '' %>" href="/admin">Settings</a>
+          </nav>
+        </div>
+      </header>
+      <div class="page-wrapper">
+        <div class="page-body">
+          <div class="container-xl">
+            <%~ it.body %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% if (it.script) { %>
+      <script src="<%= it.asset(it.script) %>" defer></script>
+    <% } %>
+  </body>
+</html>

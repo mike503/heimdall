@@ -1,0 +1,21 @@
+# Local `wrangler dev` settings. Copy to .dev.vars.
+# In production set secrets with `wrangler secret put NAME`.
+
+# --- Required ----------------------------------------------------------------
+ADMIN_TOKEN=change-me
+
+# --- Email alerts (Resend) ---------------------------------------------------
+# ALERT_EMAIL_API_KEY=
+# ALERT_EMAIL_FROM=Heimdall <heimdall@example.com>
+# ALERT_EMAIL_TO=you@example.com
+
+# --- Push alerts (ntfy or compatible) ----------------------------------------
+# ALERT_PUSH_URL=https://ntfy.sh/your-topic
+
+# --- Optional ----------------------------------------------------------------
+# Link included in alerts
+# DASHBOARD_URL=http://heimdall.lan:8788
+# External watchdog pinged after each clean cron run
+# HEARTBEAT_URL=
+# Largest accepted bundle (default 25 MiB)
+# BUNDLE_MAX_BYTES=26214400

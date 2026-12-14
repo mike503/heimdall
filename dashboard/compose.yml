@@ -1,0 +1,44 @@
+# Public default: pull from GHCR. UI and puller share one image.
+# Local build: set DASHBOARD_IMAGE=heimdall-dashboard:local and PULL_POLICY=build.
+#
+# The dashboard has no login of its own. It is published on 127.0.0.1 only;
+# put an authenticating reverse proxy in front before exposing it further
+# (see compose.proxy.example.yml to join a proxy's Docker network).
+
+services:
+  dashboard:
+    image: ${DASHBOARD_IMAGE:-ghcr.io/mike503/heimdall/dashboard:latest}
+    build: .
+    pull_policy: ${PULL_POLICY:-missing}
+    ports:
+      # Host publish address only; HEIMDALL_PORT is the port inside the container.
+      - "${DASHBOARD_BIND:-127.0.0.1}:${DASHBOARD_HOST_PORT:-8788}:8788"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - heimdall-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "busybox wget -q -O /dev/null http://127.0.0.1:$${HEIMDALL_PORT:-8788}/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  puller:
+    image: ${DASHBOARD_IMAGE:-ghcr.io/mike503/heimdall/dashboard:latest}
+    build: .
+    pull_policy: ${PULL_POLICY:-missing}
+    command: ["node", "puller.js"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # The puller only reads; it never needs the admin token.
+      HEIMDALL_ADMIN_TOKEN: ""
+    volumes:
+      - heimdall-data:/data
+    restart: unless-stopped
+
+volumes:
+  heimdall-data:

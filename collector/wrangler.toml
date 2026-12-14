@@ -1,0 +1,38 @@
+name = "heimdall"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+# Optional custom domain (same-account zone; CF creates proxied DNS on deploy):
+# [[routes]]
+# pattern = "ping.example.com"
+# custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "heimdall"
+database_id = "a4bf9c20-dd0c-44a8-9ba3-bd431cf02c9e"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BUNDLES"
+bucket_name = "heimdall-bundles"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Secrets (set via `wrangler secret put`):
+#   ADMIN_TOKEN
+#   ALERT_EMAIL_API_KEY     # Resend
+#   ALERT_PUSH_URL          # ntfy topic URL, e.g. https://ntfy.sh/your-topic
+#   HEARTBEAT_URL           # optional external watchdog ping
+#
+# Non-secret alert vars — set in the Cloudflare dashboard or uncomment locally
+# (do not commit real addresses):
+# [vars]
+# ALERT_EMAIL_FROM = "Heimdall <heimdall@example.com>"
+# ALERT_EMAIL_TO = "you@example.com"
+# DASHBOARD_URL = "http://heimdall.lan:8788"
+# BUNDLE_MAX_BYTES = "26214400"

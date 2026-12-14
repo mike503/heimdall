@@ -1,0 +1,68 @@
+<div class="page-header d-print-none mb-3">
+  <div class="row align-items-center">
+    <div class="col">
+      <h2 class="page-title">Status</h2>
+      <div class="text-secondary">
+        Check-in health (up / down) ·
+        <% if (it.source === 'collector') { %>
+          live from collector
+          <% if (it.lastCronAt) { %>
+            · last cron <%= it.fmtMinute(it.lastCronAt) %>
+          <% } %>
+        <% } else { %>
+          local SQLite
+          <% if (it.remoteError) { %>
+            · collector: <%= it.remoteError %>
+          <% } else { %>
+            · set HEIMDALL_ENDPOINT + token for live status
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="heimdall-subnav" aria-label="Status extras">
+  <a href="/digest">Digest</a>
+  <a href="/flags">Flags</a>
+  <a href="/runs">Recent runs</a>
+</nav>
+
+<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title">Runs (7d)</h3>
+    <div class="card-actions text-secondary small">green success · amber warn · red fail</div>
+  </div>
+  <div class="card-body py-2">
+    <%~ it.runsChartSvg || '' %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead>
+        <tr>
+          <th>Slug</th>
+          <th>Kind</th>
+          <th>Status</th>
+          <th>Last ping</th>
+          <th>Next due</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!it.checks.length) { %>
+          <tr><td colspan="5" class="text-secondary">No checks yet.</td></tr>
+        <% } %>
+        <% for (const c of it.checks) { %>
+          <tr>
+            <td><a href="/runs?q=<%= encodeURIComponent(c.slug) %>"><code><%= c.slug %></code></a></td>
+            <td><%= c.kind || '—' %></td>
+            <td><span class="status-<%= c.status || 'new' %>"><%= c.status || '—' %></span></td>
+            <td><%= it.fmtMinute(c.last_ping_at) %></td>
+            <td><%= it.fmtMinute(c.next_due_at) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

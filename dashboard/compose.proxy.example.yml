@@ -1,0 +1,9 @@
+# Copy to compose.override.yml to attach the UI to your reverse proxy's network.
+services:
+  dashboard:
+    networks:
+      - apps
+
+networks:
+  apps:
+    external: true

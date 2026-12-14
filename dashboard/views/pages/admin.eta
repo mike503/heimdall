@@ -1,0 +1,159 @@
+<div class="page-header d-print-none mb-3">
+  <h2 class="page-title">Settings</h2>
+  <div class="text-secondary">Define checks, mint and revoke tokens, test alert channels.</div>
+</div>
+
+<% if (it.remoteError) { %>
+  <div class="alert alert-danger">Collector: <%= it.remoteError %></div>
+<% } %>
+<div class="alert alert-danger d-none" id="page-error" role="alert"></div>
+
+<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title">Checks</h3></div>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <thead><tr><th>Slug</th><th>Status</th><th>Schedule</th><th>Next due</th><th></th></tr></thead>
+      <tbody>
+        <% if (!it.checks.length) { %>
+          <tr><td colspan="5" class="text-secondary">No checks yet.</td></tr>
+        <% } %>
+        <% for (const c of it.checks) { %>
+          <tr data-check="<%= JSON.stringify(c) %>">
+            <td><code><%= c.slug %></code></td>
+            <td><span class="status-<%= c.status %>"><%= c.status %></span></td>
+            <td>
+              <% if (c.cron_expr) { %><code><%= c.cron_expr %></code> <span class="text-secondary"><%= c.tz %></span>
+              <% } else if (c.period_s) { %>every <%= c.period_s %>s
+              <% } else { %>—<% } %>
+            </td>
+            <td><%= it.fmtMinute(c.next_due_at) %></td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-sm" type="button" data-action="edit">Edit</button>
+              <button class="btn btn-sm" type="button" data-action="<%= c.status === 'paused' ? 'resume' : 'pause' %>"><%= c.status === 'paused' ? 'Resume' : 'Pause' %></button>
+              <button class="btn btn-sm btn-outline-danger" type="button" data-action="delete">Delete</button>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Add or edit a check</h3></div>
+      <div class="card-body">
+        <form id="check-form" class="row g-2">
+          <div class="col-6">
+            <label class="form-label" for="slug">Slug</label>
+            <input class="form-control" id="slug" name="slug" required pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]*"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="name">Name</label>
+            <input class="form-control" id="name" name="name" required/>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="period_s">Period (seconds)</label>
+            <input class="form-control" id="period_s" name="period_s" type="number" min="1" value="86400"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="grace_s">Grace (seconds)</label>
+            <input class="form-control" id="grace_s" name="grace_s" type="number" min="0" value="3600"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="cron_expr">or cron expression</label>
+            <input class="form-control" id="cron_expr" name="cron_expr" placeholder="0 3 * * *"/>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="tz">Time zone</label>
+            <input class="form-control" id="tz" name="tz" value="UTC" placeholder="America/Chicago"/>
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="kind">Kind</label>
+            <input class="form-control" id="kind" name="kind" value="job"/>
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="tags">Tags</label>
+            <input class="form-control" id="tags" name="tags" placeholder="backup,nightly"/>
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="channels">Channels</label>
+            <input class="form-control" id="channels" name="channels" value="default" placeholder="default, email, push"/>
+          </div>
+          <div class="col-12">
+            <label class="form-check">
+              <input class="form-check-input" type="checkbox" name="alert_on_warn"/>
+              <span class="form-check-label">Alert on warn</span>
+            </label>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary" type="submit">Save check</button>
+            <button class="btn" type="reset">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Mint token</h3></div>
+      <div class="card-body">
+        <form id="token-form" class="row g-2">
+          <div class="col-6">
+            <label class="form-label" for="role">Role</label>
+            <select class="form-select" id="role" name="role">
+              <option value="host">host</option>
+              <option value="collector">collector</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="host">Host (host role)</label>
+            <input class="form-control" id="host" name="host" placeholder="laptop"/>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary" type="submit">Create token</button>
+          </div>
+        </form>
+        <div id="token-result" class="mt-2 d-none">New token (copy now, it is not shown again): <code></code></div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title">Test alert</h3></div>
+      <div class="card-body">
+        <button class="btn" id="test-alert-btn" type="button">Queue test alert</button>
+        <div id="alert-result" class="mt-2 text-secondary"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <div class="card-header"><h3 class="card-title">Tokens</h3></div>
+  <% if (it.tokensError) { %>
+    <div class="card-body"><div class="text-danger"><%= it.tokensError %></div></div>
+  <% } %>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <thead><tr><th>Id</th><th>Role</th><th>Host</th><th>Created</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% for (const t of it.tokens) { %>
+          <tr>
+            <td><code class="text-secondary"><%= t.id.slice(0, 8) %>…</code></td>
+            <td><%= t.role %></td>
+            <td><%= t.host || '—' %></td>
+            <td><%= it.fmtMinute(t.created_at) %></td>
+            <td><%= t.revoked_at ? 'revoked' : 'active' %></td>
+            <td>
+              <% if (!t.revoked_at) { %>
+                <button class="btn btn-sm" type="button" data-revoke="<%= t.id %>">Revoke</button>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
