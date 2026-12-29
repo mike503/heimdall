@@ -79,3 +79,53 @@ jobs:
           docker logs ci; exit 1
       - name: Compose config
         run: docker compose config -q
+
+  # Snapshot client binaries on main (Actions artifacts only, not a GitHub Release).
+  dist:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [collector, client, dashboard]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: client/go.mod
+          cache-dependency-path: client/go.sum
+      - name: Version from SHA
+        id: ver
+        run: echo "version=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Dist
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: make dist-all VERSION="$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heimdall-client-${{ steps.ver.outputs.version }}
+          path: client/dist/heimdall-client-*
+          if-no-files-found: error
+          retention-days: 14
+
+  # Container image from main, tagged with the commit and latest.
+  image-version:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [collector, client, dashboard]
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: echo "version=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: image-version
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image.yml
+    with:
+      version: ${{ needs.image-version.outputs.version }}
+      latest: true

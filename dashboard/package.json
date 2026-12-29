@@ -11,10 +11,7 @@
     "digest": "node digester.js",
     "test": "node --test",
     "compose:up": "docker compose up -d",
-    "compose:build": "docker compose build",
-    "image:build": "scripts/image.sh build",
-    "image:push": "scripts/image.sh push",
-    "image:release": "scripts/image.sh build-push"
+    "compose:build": "docker compose build"
   },
   "engines": {
     "node": ">=22"
