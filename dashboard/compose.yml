@@ -17,7 +17,7 @@ services:
       - path: .env
         required: false
     volumes:
-      - heimdall-data:/data
+      - ./data:/data
     healthcheck:
       test: ["CMD-SHELL", "busybox wget -q -O /dev/null http://127.0.0.1:$${HEIMDALL_PORT:-8788}/healthz"]
       interval: 30s
@@ -37,8 +37,5 @@ services:
       # The puller only reads; it never needs the admin token.
       HEIMDALL_ADMIN_TOKEN: ""
     volumes:
-      - heimdall-data:/data
+      - ./data:/data
     restart: unless-stopped
-
-volumes:
-  heimdall-data:

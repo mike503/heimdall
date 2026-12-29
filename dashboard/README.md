@@ -15,8 +15,8 @@ docker compose up -d      # UI on http://127.0.0.1:8788, plus the puller
 ```
 
 - Image: `ghcr.io/mike503/heimdall/dashboard:<version|latest>`
-- Data lives in the `heimdall-data` volume (`/data`): SQLite, decrypted runs and your `age` identity.
-  Back it up.
+- Data lives in `./data` (`/data` in the container): SQLite, decrypted runs and your `age` identity.
+  It must be writable by uid 1000 (rootless Podman: `userns_mode: keep-id:uid=1000,gid=1000`). Back it up.
 - To join a reverse proxy's Docker network, copy `compose.proxy.example.yml` to
   `compose.override.yml`.
 - Build locally with `DASHBOARD_IMAGE=heimdall-dashboard:local PULL_POLICY=build docker compose up -d --build`.
@@ -24,7 +24,7 @@ docker compose up -d      # UI on http://127.0.0.1:8788, plus the puller
 Create the key pair once, keep the private half here and give hosts the public half:
 
 ```bash
-age-keygen -o age.key     # then install it as /data/age.key in the volume, readable by uid 1000
+age-keygen -o age.key     # then install it as ./data/age.key, readable by uid 1000
 ```
 
 ## Run with Node
