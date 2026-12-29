@@ -9,7 +9,7 @@
 1. **Never commit secrets** — `.env`, `.dev.vars`, age private keys, host/collector tokens, local design dumps.
 2. **Three packages, one product** — change the ping/bundle wire format in `collector/` and update `client/` + `dashboard/` in the same change when possible.
 3. **Self-validate** — after edits: `collector/` unit tests / `tsc`; `client` `go test` + `make build`; `dashboard` tests when present. Do not deploy to Cloudflare or hit live alert channels unless asked.
-4. **Git: commit and push to `main`** unless the operator asks for a branch/PR.
+4. **Git: commit to `main` freely; push only when the operator asks.** No branches/PRs unless asked.
 
 ## Package map
 
